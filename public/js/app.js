@@ -47,7 +47,8 @@ function save() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 1000)
 if (!rec.seed) rec.seed = crypto.getRandomValues(new Uint32Array(1))[0] || 1;
 const seed = rec.seed, shape = rockShape(seed), stone = STONES[shape.kind];
 // stone: live svg image, browsers cache raster (measured 60fps at 4x cpu throttle); bake to canvas if real device janks
-rockEl.querySelector('svg').innerHTML = rockMarkup(shape, `data:image/svg+xml,${encodeURIComponent(stoneSVG(shape.kind, seed))}`);
+rockEl.querySelector('svg').innerHTML =
+  rockMarkup(shape, `data:image/svg+xml,${encodeURIComponent(stoneSVG(shape.kind, seed))}`);
 const pupilEls = [$('pupil-l'), $('pupil-r')];
 // eye centres and pupil travel radius (eye r - rim - pupil r), svg units
 const EYES = shape.eyes.map(e => ({ cx: e.cx, cy: e.cy, R: e.r - 1 - e.p }));
@@ -96,7 +97,9 @@ function frame(t) {
 
   // rock acceleration in svg units drives pupils
   const vx = dt ? (body.x - prev.x) / dt : 0, vy = dt ? (body.y - prev.y) / dt : 0;
-  const accel = { x: clamp(dt ? (vx - prev.vx) / dt / s : 0, -3e4, 3e4), y: clamp(dt ? (vy - prev.vy) / dt / s : 0, -3e4, 3e4) };
+  const accel = {
+    x: clamp(dt ? (vx - prev.vx) / dt / s : 0, -3e4, 3e4), y: clamp(dt ? (vy - prev.vy) / dt / s : 0, -3e4, 3e4),
+  };
   prev = { x: body.x, y: body.y, vx, vy };
 
   const m = refreshMood(t);
@@ -137,7 +140,8 @@ function render(vx = 0, dt = 0) {
   const want = body.resting || reduced ? 0 : clamp(vx / s * 0.012, -15, 15);
   tilt += (want - tilt) * Math.min(1, dt * 12);
   if (Math.abs(tilt) < 0.05) tilt = 0;
-  rockEl.style.transform = `translate(${body.x - w / 2}px, ${body.y - h / 2}px) rotate(${tilt}deg) scale(${body.held ? 1.05 : 1})`;
+  rockEl.style.transform =
+    `translate(${body.x - w / 2}px, ${body.y - h / 2}px) rotate(${tilt}deg) scale(${body.held ? 1.05 : 1})`;
   const k = Math.max(0.35, 1 - (bounds.maxY - body.y) / (H * 0.6));
   shadowEl.style.transform = `translate(${body.x - w / 2}px, ${floorY - shadowH / 2}px) scale(${k})`;
   shadowEl.style.opacity = k;
@@ -153,7 +157,10 @@ function refreshMood(t) {
   if (m !== shown) { shown = m; rockEl.dataset.mood = m; label(); onEnter(m, t); kick(); } // new pupil target
   return m;
 }
-function label() { rockEl.setAttribute('aria-label', `${rec.name ? `${rec.name}, a` : 'a'} ${stone.label} with googly eyes, ${MOOD_WORDS[shown]}`); }
+function label() {
+  const who = rec.name ? `${rec.name}, a` : 'a';
+  rockEl.setAttribute('aria-label', `${who} ${stone.label} with googly eyes, ${MOOD_WORDS[shown]}`);
+}
 
 let lastBubble = -1e9, lastLine = null;
 function onEnter(m, t) {
@@ -162,7 +169,9 @@ function onEnter(m, t) {
   announce(`${rec.name || 'the rock'} is ${MOOD_WORDS[m]}.`);
   if (m === 'asleep') { rec.naps++; save(); }
   if (m === 'greeting') return; // greet() says its own line
-  if (TRANSIENT.has(m) || m === 'restless' || (Math.random() < 0.6 && t - lastBubble >= 4000)) say(pickLine(m, rec.name, Math.random, lastLine), t);
+  if (TRANSIENT.has(m) || m === 'restless' || (Math.random() < 0.6 && t - lastBubble >= 4000)) {
+    say(pickLine(m, rec.name, Math.random, lastLine), t);
+  }
 }
 
 function handle(ev, t) {
@@ -182,7 +191,8 @@ function handle(ev, t) {
       rockEl.classList.remove('held');
       const vx = reduced ? 0 : ev.vx, vy = reduced ? 0 : ev.vy;
       release(body, vx, vy);
-      if (mood.held) rec.longestHold = Math.max(rec.longestHold, Math.round(t - mood.heldSince)); // rest toss: no hold
+      // toss from rest: no hold
+      if (mood.held) rec.longestHold = Math.max(rec.longestHold, Math.round(t - mood.heldSince));
       moodEvent(mood, ev, t);
       const speed = Math.hypot(vx, vy) / s;
       if (speed > 800) { play('whoosh', Math.min(1, speed / T.THROW_MAX)); rec.throws++; }
@@ -235,7 +245,8 @@ function say(text, t = performance.now()) {
 }
 function placeBubble() {
   const [bw, bh] = bubbleSize;
-  const x = clamp(body.x - bw / 2, 8, Math.max(8, W - bw - 8)), y = Math.max(8, body.y - h / 2 + shape.top * s - bh - 14);
+  const x = clamp(body.x - bw / 2, 8, Math.max(8, W - bw - 8));
+  const y = Math.max(8, body.y - h / 2 + shape.top * s - bh - 14);
   bubbleEl.style.transform = `translate(${x}px, ${y}px)`;
 }
 
@@ -243,7 +254,8 @@ let annAt = 0, annLast = '', annTimer = 0;
 function announce(text) {
   if (text === annLast) return;
   clearTimeout(annTimer);
-  annTimer = setTimeout(() => { live.textContent = text; annLast = text; annAt = performance.now(); }, Math.max(0, annAt + 2000 - performance.now()));
+  annTimer = setTimeout(() => { live.textContent = text; annLast = text; annAt = performance.now(); },
+    Math.max(0, annAt + 2000 - performance.now()));
 }
 
 function flash(cls) {
@@ -320,7 +332,9 @@ const SOUNDS = {
   grumble: () => tone(120, 0.35, { to: 80, type: 'sawtooth', vol: 0.35 }),
   thud: k => { tone(110, 0.18, { to: 45, vol: 0.3 + 0.7 * k }); hiss(0.08, { freq: 300, vol: 0.5 * k }); },
   whoosh: k => hiss(0.3, { freq: 500 + 900 * k, q: 0.7, vol: 0.5 * k }),
-  warble: () => { for (let i = 0; i < 4; i++) tone(760 - i * 120, 0.12, { to: 640 - i * 120, type: 'triangle', delay: i * 0.12 }); },
+  warble: () => {
+    for (let i = 0; i < 4; i++) tone(760 - i * 120, 0.12, { to: 640 - i * 120, type: 'triangle', delay: i * 0.12 });
+  },
   snore: () => hiss(0.9, { freq: 220, q: 2, vol: 0.35, am: 18 }),
   purr: () => hiss(0.45, { freq: 170, q: 1.4, vol: 0.7, am: 25 }),
 };
@@ -400,7 +414,9 @@ for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => audi
 
 // ---- buttons and keys: non-drag path
 
-$('act-pet').addEventListener('click', () => { flash('wiggle'); handle({ type: 'stroke', speed: 300 }, performance.now()); });
+$('act-pet').addEventListener('click', () => {
+  flash('wiggle'); handle({ type: 'stroke', speed: 300 }, performance.now());
+});
 liftBtn.addEventListener('click', () => (kbHeld ? drop() : liftUp()));
 $('act-toss').addEventListener('click', toss);
 
@@ -421,7 +437,8 @@ function toss() {
   if (kbHeld) { kbHeld = false; liftTo = null; liftBtn.textContent = 'lift'; }
   if (reduced) body.y = Math.max(bounds.minY, Math.min(body.y, H * 0.4)); // no throw: lift and fall straight
   const dir = Math.random() < 0.5 ? -1 : 1;
-  handle({ type: 'release', vx: dir * (500 + Math.random() * 700) * s, vy: -(1100 + Math.random() * 500) * s }, performance.now());
+  handle({ type: 'release', vx: dir * (500 + Math.random() * 700) * s, vy: -(1100 + Math.random() * 500) * s },
+    performance.now());
 }
 addEventListener('keydown', e => {
   if (!kbHeld) return;
@@ -455,7 +472,9 @@ function soundLabel() { soundBtn.textContent = rec.muted ? 'sound on' : 'sound o
 soundBtn.addEventListener('click', () => { rec.muted = !rec.muted; soundLabel(); saveNow(); play('chirp'); });
 
 $('forget').addEventListener('click', () => {
-  if (!confirm(`forget ${rec.name || 'your rock'}? a different rock will take its place. this can't be undone.`)) return;
+  if (!confirm(`forget ${rec.name || 'your rock'}? a different rock will take its place. this can't be undone.`)) {
+    return;
+  }
   skipSave = true;
   try { localStorage.removeItem(KEY); } catch { /* nothing to forget */ }
   location.reload();

@@ -137,7 +137,8 @@ function zigzag(a, b, legs, stepPx) {
     release(b, 1e5, -1e5);
     for (let i = 0; i < 50; i++) {
       stepBody(b, 1, bounds);
-      assert.ok(b.x >= bounds.minX && b.x <= bounds.maxX && b.y >= bounds.minY && b.y <= bounds.maxY, 'stays in bounds');
+      assert.ok(b.x >= bounds.minX && b.x <= bounds.maxX && b.y >= bounds.minY && b.y <= bounds.maxY,
+        'stays in bounds');
     }
   }
   {
@@ -166,7 +167,8 @@ function zigzag(a, b, legs, stepPx) {
       assert.ok(Math.hypot(p.x, p.y) <= 10 + 1e-9, 'pupil stays in the eye');
     }
     for (let i = 0; i < 300; i++) stepPupil(p, 1 / 60, 10);
-    assert.ok(Math.abs(p.x) < 0.1 && Math.abs(p.y - TUNING.GRAVITY_EYE / TUNING.EYE_K) < 0.2, `settles low ${p.x},${p.y}`);
+    assert.ok(Math.abs(p.x) < 0.1 && Math.abs(p.y - TUNING.GRAVITY_EYE / TUNING.EYE_K) < 0.2,
+      `settles low ${p.x},${p.y}`);
     assert.ok(pupilSettled(p));
   }
   // reduced motion rests higher (stiffer spring); low target pins pupil on rim; both must still settle,
@@ -314,11 +316,13 @@ function zigzag(a, b, legs, stepPx) {
   );
   {
     const good = {
-      v: 1, name: 'Pebble', seed: 4294967295, pets: 12, lifts: 3, throws: 2, pokes: 5, bumps: 1, naps: 4, longestHold: 9000,
-      affection: 55.5, firstSeen: 1, lastSeen: 2, muted: true, namePrompted: true,
+      v: 1, name: 'Pebble', seed: 4294967295, pets: 12, lifts: 3, throws: 2, pokes: 5, bumps: 1, naps: 4,
+      longestHold: 9000, affection: 55.5, firstSeen: 1, lastSeen: 2, muted: true, namePrompted: true,
     };
     assert.deepEqual(parseRecord(JSON.stringify(good)), good, 'round trip');
-    for (const bad of [0, -1, 1.5, 2 ** 32, '7']) assert.equal(parseRecord(JSON.stringify({ v: 1, seed: bad })).seed, 0, `bad seed ${bad}`);
+    for (const bad of [0, -1, 1.5, 2 ** 32, '7']) {
+      assert.equal(parseRecord(JSON.stringify({ v: 1, seed: bad })).seed, 0, `bad seed ${bad}`);
+    }
     assert.equal(parseRecord('{"v":1,"lifts":2.5,"naps":-1}').lifts, 0, 'counts are whole and non-negative');
     assert.equal(parseRecord('{"v":1,"affection":400}').affection, 100);
   }
@@ -327,7 +331,8 @@ function zigzag(a, b, legs, stepPx) {
 // ---- stats
 {
   const { statRows, DEFAULTS } = R;
-  const rows = Object.fromEntries(statRows({ ...DEFAULTS, pets: 1, lifts: 2, bumps: 3, longestHold: 14400, firstSeen: 1000 }, 35, 1000 + 3 * 86400e3));
+  const rec = { ...DEFAULTS, pets: 1, lifts: 2, bumps: 3, longestHold: 14400, firstSeen: 1000 };
+  const rows = Object.fromEntries(statRows(rec, 35, 1000 + 3 * 86400e3));
   assert.equal(rows.together, '3 days');
   assert.equal(rows.fondness, 'fond of you');
   assert.equal(rows.petted, '1 time');
@@ -371,7 +376,8 @@ function zigzag(a, b, legs, stepPx) {
       assert.ok(p < r && r >= 14 && r <= 22.01, `seed ${seed}: eye sizes`);
       for (let k = 0; k < 24; k++) {
         const ang = k / 24 * 2 * Math.PI;
-        assert.ok(inside(outline, [cx + Math.cos(ang) * (r + 3), cy + Math.sin(ang) * (r + 3)]), `seed ${seed}: eye sits on the rock`);
+        const pt = [cx + Math.cos(ang) * (r + 3), cy + Math.sin(ang) * (r + 3)];
+        assert.ok(inside(outline, pt), `seed ${seed}: eye sits on the rock`);
       }
     }
     const [l, rr] = eyes;
@@ -380,10 +386,13 @@ function zigzag(a, b, legs, stepPx) {
   assert.deepEqual([...kinds].sort(), Object.keys(STONES).sort(), 'every stone kind turns up');
 
   const shape = rockShape(99), m = rockMarkup(shape, 'data:x');
-  for (const id of ['pupil-l', 'pupil-r', 'clip-l', 'clip-r', 'stone', 'stone-img']) assert.ok(m.includes(`id="${id}"`), `markup has ${id}`);
+  for (const id of ['pupil-l', 'pupil-r', 'clip-l', 'clip-r', 'stone', 'stone-img']) {
+    assert.ok(m.includes(`id="${id}"`), `markup has ${id}`);
+  }
   assert.ok(!/\sstyle=|<script|\son\w+=/i.test(m), 'no inline style or handlers (CSP)');
   assert.ok(!/NaN|undefined|Infinity/.test(m), 'all numbers resolved');
   const svg = stoneSVG(shape.kind, 99);
   assert.ok(svg.startsWith('<svg xmlns=') && svg.includes('seed="100"') && !/NaN|undefined/.test(svg));
-  assert.equal(stoneSVG('basalt', 4294967295).match(/seed="(\d+)"/)[1], String(4294967295 % 100000 + 1), 'turbulence seed stays small');
+  assert.equal(stoneSVG('basalt', 4294967295).match(/seed="(\d+)"/)[1], String(4294967295 % 100000 + 1),
+    'turbulence seed stays small');
 }

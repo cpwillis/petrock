@@ -22,7 +22,9 @@ export class Strokes {
   push(x, t) {
     if (this.anchor === null) { this.anchor = this.ext = x; this.ta = this.te = t; return null; }
     if (!this.dir) {
-      if (Math.abs(x - this.anchor) >= T.REVERSE_PX * this.s) { this.dir = Math.sign(x - this.anchor); this.ext = x; this.te = t; }
+      if (Math.abs(x - this.anchor) >= T.REVERSE_PX * this.s) {
+        this.dir = Math.sign(x - this.anchor); this.ext = x; this.te = t;
+      }
       return null;
     }
     if ((x - this.ext) * this.dir > 0) { this.ext = x; this.te = t; return null; }
@@ -169,8 +171,8 @@ export function pupilSettled(p, target = { x: 0, y: 0 }) {
 
 export const MOOD_WORDS = {
   neutral: 'calm', content: 'content', happy: 'happy', purring: 'purring', annoyed: 'annoyed',
-  startled: 'startled', held: 'being held', restless: 'asking to be put down', flying: 'flying', oof: 'winded', dizzy: 'dizzy',
-  sleepy: 'sleepy', asleep: 'asleep', greeting: 'glad to see you',
+  startled: 'startled', held: 'being held', restless: 'asking to be put down', flying: 'flying', oof: 'winded',
+  dizzy: 'dizzy', sleepy: 'sleepy', asleep: 'asleep', greeting: 'glad to see you',
 };
 
 export function createMood(now = 0, affection = 0) {
@@ -217,7 +219,9 @@ export function moodEvent(m, e, now) {
     case 'land':
       m.flying = false;
       if (e.speed < T.LAND_SOFT) { m.affection = clamp(m.affection + 1); return 'soft'; }
-      if (e.speed < T.LAND_HARD) { m.irritation = clamp(m.irritation + 10); setTransient(m, 'oof', 1000, now); return 'oof'; }
+      if (e.speed < T.LAND_HARD) {
+        m.irritation = clamp(m.irritation + 10); setTransient(m, 'oof', 1000, now); return 'oof';
+      }
       m.irritation = clamp(m.irritation + 25); setTransient(m, 'dizzy', 2500, now);
       return 'dizzy';
     case 'greet': m.lastInteraction = now; setTransient(m, 'greeting', 2500, now); return 'greet';
@@ -259,7 +263,8 @@ export const LINES = {
   annoyed: ['gently.', 'i am a rock, not a drum', 'personal space.', 'hm.'],
   startled: ['!', 'hey'],
   held: ['whoa', 'i can see my spot from here', 'higher than usual'],
-  restless: ['hey. put me down.', 'i would like the ground back.', 'rocks go on the floor.', 'down. please.', 'this is not my spot.'],
+  restless: ['hey. put me down.', 'i would like the ground back.', 'rocks go on the floor.', 'down. please.',
+    'this is not my spot.'],
   oof: ['oof', 'floor: confirmed'],
   dizzy: ['which way is down', 'i saw bedrock', 'two of you'],
   sleepy: ['*yawn*', 'heavy eyelids'],
@@ -349,8 +354,8 @@ export const STONES = {
     specks: [['#2b2724', 0.29], ['#efe8e2', 0.73], ['#b08f84', 0.71]] },
   basalt: { label: 'basalt rock', top: '#6d6b69', bot: '#3e3d3c', bf: '0.03', oct: 6, bump: 1.8, el: 56, sf: 0.4,
     specks: [['#1d1c1b', 0.3]] },
-  sandstone: { label: 'sandstone rock', top: '#d6bb94', bot: '#a5835e', bf: '0.016 0.028', oct: 5, bump: 1.6, el: 54, sf: 0.45,
-    specks: [['#8a6a4a', 0.3]] },
+  sandstone: { label: 'sandstone rock', top: '#d6bb94', bot: '#a5835e', bf: '0.016 0.028', oct: 5, bump: 1.6, el: 54,
+    sf: 0.45, specks: [['#8a6a4a', 0.3]] },
   pebble: { label: 'river pebble', top: '#a9a49d', bot: '#77726c', bf: '0.018', oct: 4, bump: 1.1, el: 60, sf: 0.3,
     specks: [['#55504b', 0.29], ['#e8e4de', 0.73]] },
 };
@@ -387,9 +392,11 @@ export function rockShape(seed) {
   // smooth closed curve through points: catmull-rom as cubic beziers
   const segs = pts => pts.map((b, i) => {
     const a = pts[(i - 1 + N) % N], c = pts[(i + 1) % N], e = pts[(i + 2) % N];
-    return [b, [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6], [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6], c];
+    return [b, [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6],
+      [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6], c];
   });
-  const sample = pts => segs(pts).flatMap(([a, b, c, d]) => Array.from({ length: 16 }, (_, j) => bezier(a, b, c, d, j / 16)));
+  const sample = pts => segs(pts).flatMap(([a, b, c, d]) =>
+    Array.from({ length: 16 }, (_, j) => bezier(a, b, c, d, j / 16)));
   // fit drawn curve (not just points): centred, bottom on y=156, at most 184 wide and 132 tall
   let q = sample(p);
   const xs = q.map(v => v[0]), ys = q.map(v => v[1]);
@@ -397,7 +404,8 @@ export function rockShape(seed) {
   const k = Math.min(184 / (x1 - x0), 132 / (y1 - y0));
   p = p.map(([x, y]) => [100 + (x - (x0 + x1) / 2) * k, 156 - (y1 - y) * k]);
   q = sample(p);
-  const d = `M${p[0].map(r2).join(' ')}${segs(p).map(([, b, c, e]) => `C${[b, c, e].map(v => v.map(r2).join(' ')).join(' ')}`).join('')}Z`;
+  const d = `M${p[0].map(r2).join(' ')}`
+    + `${segs(p).map(([, b, c, e]) => `C${[b, c, e].map(v => v.map(r2).join(' ')).join(' ')}`).join('')}Z`;
   const top = Math.min(...q.map(v => v[1]));
 
   // highest outline crossing of a vertical line: top edge at x
@@ -405,7 +413,9 @@ export function rockShape(seed) {
     let best = Infinity;
     q.forEach((a, i) => {
       const b = q[(i + 1) % q.length];
-      if ((a[0] - x) * (b[0] - x) <= 0 && a[0] !== b[0]) best = Math.min(best, a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]));
+      if ((a[0] - x) * (b[0] - x) <= 0 && a[0] !== b[0]) {
+        best = Math.min(best, a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]));
+      }
     });
     return best;
   };
@@ -457,15 +467,19 @@ export function stoneSVG(kind, seed) {
   const st = STONES[kind], sd = seed % 100000 + 1;
   const specks = st.specks.map(([col, th], i) => {
     const dark = th < 0.5, rgb = [1, 3, 5].map(j => r2(parseInt(col.slice(j, j + 2), 16) / 255));
-    return `<feTurbulence type="fractalNoise" baseFrequency="${st.sf}" numOctaves="2" seed="${sd + 7 + i}" result="n${i}"/>`
-      + `<feColorMatrix in="n${i}" type="matrix" values="0 0 0 0 ${rgb[0]} 0 0 0 0 ${rgb[1]} 0 0 0 0 ${rgb[2]} ${dark ? -22 : 22} 0 0 0 ${r2(dark ? 22 * th : -22 * th)}" result="c${i}"/>`
+    return `<feTurbulence type="fractalNoise" baseFrequency="${st.sf}" numOctaves="2" `
+      + `seed="${sd + 7 + i}" result="n${i}"/>`
+      + `<feColorMatrix in="n${i}" type="matrix" values="0 0 0 0 ${rgb[0]} 0 0 0 0 ${rgb[1]} 0 0 0 0 ${rgb[2]} `
+      + `${dark ? -22 : 22} 0 0 0 ${r2(dark ? 22 * th : -22 * th)}" result="c${i}"/>`
       + `<feComposite in="c${i}" in2="${i ? `s${i - 1}` : 'lit'}" operator="over" result="s${i}"/>`;
   }).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="160" viewBox="0 0 200 160">`
-    + `<defs><linearGradient id="g" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="${st.top}"/><stop offset="1" stop-color="${st.bot}"/></linearGradient>`
+    + `<defs><linearGradient id="g" x1="0" y1="0" x2=".35" y2="1">`
+    + `<stop offset="0" stop-color="${st.top}"/><stop offset="1" stop-color="${st.bot}"/></linearGradient>`
     + `<filter id="f" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">`
     + `<feTurbulence type="fractalNoise" baseFrequency="${st.bf}" numOctaves="${st.oct}" seed="${sd}" result="n"/>`
-    + `<feDiffuseLighting in="n" surfaceScale="${st.bump}" lighting-color="#fff" result="l"><feDistantLight azimuth="225" elevation="${st.el}"/></feDiffuseLighting>`
+    + `<feDiffuseLighting in="n" surfaceScale="${st.bump}" lighting-color="#fff" result="l">`
+    + `<feDistantLight azimuth="225" elevation="${st.el}"/></feDiffuseLighting>`
     + `<feComposite in="SourceGraphic" in2="l" operator="arithmetic" k1="1.18" result="lit"/>${specks}</filter></defs>`
     + `<rect width="200" height="160" fill="url(#g)" filter="url(#f)"/></svg>`;
 }
@@ -480,26 +494,39 @@ export function rockMarkup(shape, stoneHref) {
     return `<g class="eye eye-${side}">`
       + `<circle fill="url(#eye-shadow)" cx="${r2(cx + 1.5)}" cy="${r2(cy + 2.5)}" r="${r2(r + 2.5)}"/>`
       + `<circle fill="url(#paper)" cx="${cx}" cy="${cy}" r="${r}"/>`
-      + `<g id="pupil-${side}"><circle fill="url(#pupil-shadow)" cx="${r2(cx + 1)}" cy="${r2(cy + 2)}" r="${r2(p + 2)}"/>`
+      + `<g id="pupil-${side}">`
+      + `<circle fill="url(#pupil-shadow)" cx="${r2(cx + 1)}" cy="${r2(cy + 2)}" r="${r2(p + 2)}"/>`
       + `<circle fill="#121212" cx="${cx}" cy="${cy}" r="${p}"/></g>`
       + `<clipPath id="clip-${side}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>`
       + `<g clip-path="url(#clip-${side})">`
-      + `<g class="lid"><rect fill="url(#stone)" x="${r2(cx - r)}" y="${r2(cy - 3 * r)}" width="${r2(2 * r)}" height="${r2(2 * r)}"/>`
-      + `<rect fill="#000" fill-opacity=".14" x="${r2(cx - r)}" y="${r2(cy - 3 * r)}" width="${r2(2 * r)}" height="${r2(2 * r)}"/>`
+      + `<g class="lid">`
+      + `<rect fill="url(#stone)" x="${r2(cx - r)}" y="${r2(cy - 3 * r)}" width="${r2(2 * r)}" height="${r2(2 * r)}"/>`
+      + `<rect fill="#000" fill-opacity=".14" `
+      + `x="${r2(cx - r)}" y="${r2(cy - 3 * r)}" width="${r2(2 * r)}" height="${r2(2 * r)}"/>`
       + `<path stroke="#000" stroke-opacity=".6" stroke-width="2" d="M${r2(cx - r)} ${r2(cy - r)}H${r2(cx + r)}"/></g>`
       + `<g class="low"><circle fill="url(#stone)" cx="${cx}" cy="${r2(cy + r + rl)}" r="${r2(rl)}"/>`
-      + `<circle fill="#000" fill-opacity=".1" stroke="#000" stroke-opacity=".45" stroke-width="1.4" cx="${cx}" cy="${r2(cy + r + rl)}" r="${r2(rl)}"/></g></g>`
-      + `<circle fill="none" stroke="#000" stroke-opacity=".22" stroke-width="1.2" cx="${cx}" cy="${cy}" r="${r2(r - 0.5)}"/>`
-      + `<circle fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".8" cx="${cx}" cy="${cy}" r="${r2(r - 1.6)}"/>`
-      + `<path fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="${r2(r * 0.13)}" stroke-linecap="round" d="M${h0.join(' ')}A${r2(r * 0.76)} ${r2(r * 0.76)} 0 0 1 ${h1.join(' ')}"/>`
+      + `<circle fill="#000" fill-opacity=".1" stroke="#000" stroke-opacity=".45" stroke-width="1.4" `
+      + `cx="${cx}" cy="${r2(cy + r + rl)}" r="${r2(rl)}"/></g></g>`
+      + `<circle fill="none" stroke="#000" stroke-opacity=".22" stroke-width="1.2" `
+      + `cx="${cx}" cy="${cy}" r="${r2(r - 0.5)}"/>`
+      + `<circle fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".8" `
+      + `cx="${cx}" cy="${cy}" r="${r2(r - 1.6)}"/>`
+      + `<path fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="${r2(r * 0.13)}" stroke-linecap="round" `
+      + `d="M${h0.join(' ')}A${r2(r * 0.76)} ${r2(r * 0.76)} 0 0 1 ${h1.join(' ')}"/>`
       + `<circle fill="#fff" fill-opacity=".85" cx="${glint[0]}" cy="${glint[1]}" r="${r2(r * 0.07)}"/></g>`;
   };
   return '<defs>'
-    + `<pattern id="stone" patternUnits="userSpaceOnUse" width="200" height="160"><image id="stone-img" width="200" height="160" preserveAspectRatio="none" href="${stoneHref}"/></pattern>`
-    + '<radialGradient id="shade" cx=".35" cy=".25" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>'
-    + '<radialGradient id="paper" cx=".42" cy=".38" r=".65"><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#dcdcdc"/></radialGradient>'
-    + '<radialGradient id="eye-shadow"><stop offset=".75" stop-opacity=".4"/><stop offset="1" stop-opacity="0"/></radialGradient>'
-    + '<radialGradient id="pupil-shadow"><stop offset=".6" stop-opacity=".25"/><stop offset="1" stop-opacity="0"/></radialGradient>'
+    + '<pattern id="stone" patternUnits="userSpaceOnUse" width="200" height="160">'
+    + `<image id="stone-img" width="200" height="160" preserveAspectRatio="none" href="${stoneHref}"/></pattern>`
+    + '<radialGradient id="shade" cx=".35" cy=".25" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".22"/>'
+    + '<stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/>'
+    + '</radialGradient>'
+    + '<radialGradient id="paper" cx=".42" cy=".38" r=".65">'
+    + '<stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#dcdcdc"/></radialGradient>'
+    + '<radialGradient id="eye-shadow">'
+    + '<stop offset=".75" stop-opacity=".4"/><stop offset="1" stop-opacity="0"/></radialGradient>'
+    + '<radialGradient id="pupil-shadow">'
+    + '<stop offset=".6" stop-opacity=".25"/><stop offset="1" stop-opacity="0"/></radialGradient>'
     + '</defs>'
     + `<path fill="${STONES[kind].bot}" d="${d}"/><path fill="url(#stone)" d="${d}"/>`
     + `<path fill="url(#shade)" stroke="#000" stroke-opacity=".18" d="${d}"/>`

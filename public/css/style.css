@@ -7,9 +7,14 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #fff; color: var(--ink); }
-body { overflow: hidden; overscroll-behavior: none; font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body {
+  overflow: hidden; overscroll-behavior: none; font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
 
-.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sr {
+  position: absolute; width: 1px; height: 1px; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
 
 /* stage: full viewport, floor at 68% height; app.js takes over positions, these are the pre-JS ones */
 .stage { position: fixed; inset: 0; overflow: hidden; }
@@ -58,7 +63,9 @@ body { overflow: hidden; overscroll-behavior: none; font: 15px/1.4 system-ui, -a
   pointer-events: none; /* empty space passes input to the stage; app.js keeps the floor above this box */
 }
 .controls > * > * { pointer-events: auto; }
-.actions, .footer, .name { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .25rem .5rem; }
+.actions, .footer, .name {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .25rem .5rem;
+}
 .actions[hidden], .name[hidden], .footer [hidden] { display: none; }
 button, .panel a {
   font: inherit; color: var(--muted); background: none; border: 0; border-radius: .4rem;
@@ -91,7 +98,9 @@ button:hover, .panel a:hover { text-decoration: underline; }
 .rock { --lid: 0; --squint: 0; }
 /* lids are 2r tall and slide down 2r * --lid; lower lids are 2.5r tall and rise r * --squint (rock.js rockMarkup) */
 .lid { transform-box: fill-box; transform: translateY(calc(100% * var(--lid))); transition: transform .12s ease-out; }
-.low { transform-box: fill-box; transform: translateY(calc(-40% * var(--squint))); transition: transform .12s ease-out; }
+.low {
+  transform-box: fill-box; transform: translateY(calc(-40% * var(--squint))); transition: transform .12s ease-out;
+}
 
 .rock[data-mood=content] { --lid: .12; }
 .rock[data-mood=happy] { --squint: .55; }
