@@ -533,7 +533,7 @@ keyboard only; VoiceOver quick pass; storage blocked; Lighthouse run.
 
 1. Cold load on mid-range mobile shows the visitor's own rock as soon as the module runs, with no layout shift and never
    a different rock first; Lighthouse targets in section 9 met.
-2. Poke, lift, pet, throw each trigger their distinct expression, bubble and sound within 100 ms.
+2. Poke, lift, pet and throw each react within 100 ms as in 5.3 and 5.5; bubbles per 5.6.
 3. Slow stroking makes it purr (squint, purr loop); mashing makes it annoyed; hard throws make it dizzy.
 4. Left alone 25 s it gets sleepy, 60 s it sleeps; touching it startles it awake.
 5. Naming works, survives reload, shows in title, bubbles and stats; `forget` resets all and brings a different rock.
