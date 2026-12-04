@@ -98,3 +98,63 @@ export class Gesture {
   }
 }
 
+// ---- rock body
+
+export function createBody(x, y) { return { x, y, vx: 0, vy: 0, held: false, resting: true, landed: true }; }
+
+export function release(b, vx, vy) { b.held = false; b.resting = false; b.landed = false; b.vx = vx; b.vy = vy; }
+
+// bounds limit rock centre: { minX, maxX, minY, maxY }, maxY = resting on floor
+// returns first floor-contact speed after a release (normalised to a 200px rock), else null
+export function stepBody(b, dt, bounds, s = 1, reduced = false) {
+  if (b.held || b.resting) return null;
+  dt = Math.min(dt, T.MAX_DT);
+  const r = reduced ? 0 : T.RESTITUTION;
+  b.vy += T.GRAVITY * s * dt;
+  b.x += b.vx * dt; b.y += b.vy * dt;
+  if (b.x < bounds.minX) { b.x = bounds.minX; b.vx = Math.abs(b.vx) * r; }
+  else if (b.x > bounds.maxX) { b.x = bounds.maxX; b.vx = -Math.abs(b.vx) * r; }
+  if (b.y < bounds.minY) { b.y = bounds.minY; b.vy = Math.abs(b.vy) * r; }
+  let landing = null;
+  if (b.y >= bounds.maxY) {
+    b.y = bounds.maxY;
+    if (b.vy > 0) {
+      if (!b.landed) { b.landed = true; landing = b.vy / s; }
+      b.vy = -b.vy * r;
+      if (-b.vy < T.REST_V * s) b.vy = 0;
+    }
+    if (b.vy === 0) {
+      b.vx *= Math.exp(-T.FLOOR_FRICTION * dt);
+      if (Math.abs(b.vx) < T.REST_V * s) { b.vx = 0; b.resting = true; }
+    }
+  }
+  return landing;
+}
+
+// ---- pupils (svg units, viewBox 200 wide)
+
+export function createPupil() { return { x: 0, y: 0, vx: 0, vy: 0 }; }
+
+// damped spring toward target inside circle of radius R; accel = rock's acceleration in svg units/s²
+export function stepPupil(p, dt, R, target = { x: 0, y: 0 }, accel = { x: 0, y: 0 }, reduced = false) {
+  dt = Math.min(dt, T.MAX_DT);
+  const k = reduced ? T.EYE_K * 2 : T.EYE_K, c = reduced ? T.EYE_C * 4 : T.EYE_C;
+  const ax = -k * (p.x - target.x) - c * p.vx - accel.x * T.EYE_ACCEL;
+  const ay = -k * (p.y - target.y) - c * p.vy - accel.y * T.EYE_ACCEL + T.GRAVITY_EYE;
+  p.vx += ax * dt; p.vy += ay * dt;
+  p.x += p.vx * dt; p.y += p.vy * dt;
+  const d = Math.hypot(p.x, p.y);
+  if (d > R) {
+    const nx = p.x / d, ny = p.y / d, vr = p.vx * nx + p.vy * ny;
+    p.x = nx * R; p.y = ny * R;
+    if (vr > 0) { p.vx -= (1 + T.EYE_BOUNCE) * vr * nx; p.vy -= (1 + T.EYE_BOUNCE) * vr * ny; }
+  }
+  return p;
+}
+
+// at rest: slow, and the spring balances gravity
+export function pupilSettled(p, target = { x: 0, y: 0 }) {
+  const fx = -T.EYE_K * (p.x - target.x), fy = -T.EYE_K * (p.y - target.y) + T.GRAVITY_EYE;
+  return Math.hypot(p.vx, p.vy) < 0.5 && Math.hypot(fx, fy) < 6;
+}
+

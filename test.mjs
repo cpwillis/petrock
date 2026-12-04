@@ -103,3 +103,55 @@ function zigzag(a, b, legs, stepPx) {
   }
 }
 
+// ---- body
+{
+  const { TUNING, createBody, release, stepBody } = R;
+  const bounds = { minX: 50, maxX: 750, minY: 40, maxY: 400 };
+  {
+    const b = createBody(400, 100);
+    release(b, 0, 0);
+    const landings = [];
+    let peakAfter = Infinity, landed = false;
+    for (let i = 0; i < 180; i++) {
+      const l = stepBody(b, 1 / 60, bounds);
+      if (l !== null) { landings.push(l); landed = true; }
+      if (landed) peakAfter = Math.min(peakAfter, b.y);
+    }
+    assert.equal(landings.length, 1, 'landing reported once');
+    assert.ok(Math.abs(landings[0] - Math.sqrt(2 * TUNING.GRAVITY * 300)) < 80, `impact ${landings[0]}`);
+    assert.ok(peakAfter > 100, 'bounce lower than the drop');
+    assert.ok(b.resting && b.y === bounds.maxY, 'comes to rest on the floor within 3s');
+  }
+  {
+    const b = createBody(400, 200);
+    release(b, 1e5, -1e5);
+    for (let i = 0; i < 50; i++) {
+      stepBody(b, 1, bounds);
+      assert.ok(b.x >= bounds.minX && b.x <= bounds.maxX && b.y >= bounds.minY && b.y <= bounds.maxY, 'stays in bounds');
+    }
+  }
+  {
+    const b = createBody(400, 100);
+    release(b, 0, 0);
+    let l = null;
+    for (let i = 0; i < 120 && l === null; i++) l = stepBody(b, 1 / 60, bounds, 1, true);
+    stepBody(b, 1 / 60, bounds, 1, true);
+    assert.ok(b.resting, 'reduced motion: no bounce');
+  }
+}
+
+// ---- pupils
+{
+  const { TUNING, createPupil, stepPupil, pupilSettled } = R;
+  {
+    const p = createPupil();
+    for (let i = 0; i < 100; i++) {
+      stepPupil(p, 1 / 60, 10, { x: 0, y: 0 }, { x: (i % 2 ? 1 : -1) * 1e6, y: 1e6 });
+      assert.ok(Math.hypot(p.x, p.y) <= 10 + 1e-9, 'pupil stays in the eye');
+    }
+    for (let i = 0; i < 300; i++) stepPupil(p, 1 / 60, 10);
+    assert.ok(Math.abs(p.x) < 0.1 && Math.abs(p.y - TUNING.GRAVITY_EYE / TUNING.EYE_K) < 0.2, `settles low ${p.x},${p.y}`);
+    assert.ok(pupilSettled(p));
+  }
+}
+
