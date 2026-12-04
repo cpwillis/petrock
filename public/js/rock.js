@@ -1,4 +1,4 @@
-// petrock core: gesture, physics, pupils, mood, lines, name, storage record
+// petrock core: gesture, physics, pupils, mood, lines, name, storage record, rock drawing
 // pure, no DOM: imported by app.js in browser and test.mjs in node
 
 // calibration knobs; px values for a 200px-wide rock, callers pass s = rockWidth / 200
@@ -304,4 +304,169 @@ export function parseRecord(text) {
     muted: o.muted === true,
     namePrompted: o.namePrompted === true,
   };
+}
+
+// ---- rock: one per visitor, drawn from a seed
+
+// colours, noise frequency, octaves, bump height, light elevation, speck noise frequency, specks [colour, threshold]
+export const STONES = {
+  granite: { label: 'granite rock', top: '#c2b8b0', bot: '#857b74', bf: '0.022', oct: 6, bump: 2.4, el: 50, sf: 0.32,
+    specks: [['#2b2724', 0.29], ['#efe8e2', 0.73], ['#b08f84', 0.71]] },
+  basalt: { label: 'basalt rock', top: '#6d6b69', bot: '#3e3d3c', bf: '0.03', oct: 6, bump: 1.8, el: 56, sf: 0.4,
+    specks: [['#1d1c1b', 0.3]] },
+  sandstone: { label: 'sandstone rock', top: '#d6bb94', bot: '#a5835e', bf: '0.016 0.028', oct: 5, bump: 1.6, el: 54, sf: 0.45,
+    specks: [['#8a6a4a', 0.3]] },
+  pebble: { label: 'river pebble', top: '#a9a49d', bot: '#77726c', bf: '0.018', oct: 4, bump: 1.1, el: 60, sf: 0.3,
+    specks: [['#55504b', 0.29], ['#e8e4de', 0.73]] },
+};
+
+// mulberry32: small seeded PRNG, uniform in [0, 1)
+export function rng(seed) {
+  return () => {
+    seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+const r2 = v => Math.round(v * 100) / 100;
+const bezier = (a, b, c, d, t) => [0, 1].map(i =>
+  (1 - t) ** 3 * a[i] + 3 * (1 - t) ** 2 * t * b[i] + 3 * (1 - t) * t ** 2 * c[i] + t ** 3 * d[i]);
+
+// seeded rock in 200x160 box, resting on y=156: stone kind, outline path, sampled outline polygon, top edge y,
+// two googly eyes {cx, cy, r, p} (eye radius, pupil radius), slightly mismatched like real stick-ons
+export function rockShape(seed) {
+  const r = rng(seed), kinds = Object.keys(STONES);
+  const kind = kinds[Math.floor(r() * kinds.length)];
+  const N = 13, ph = [r(), r(), r()].map(v => v * 2 * Math.PI);
+  const am = [0.06 + r() * 0.1, 0.03 + r() * 0.06, 0.01 + r() * 0.03], sx = 1 + r() * 0.6, flat = 0.25 + r() * 0.3;
+  // lumpy ellipse from a few low harmonics; underside squashed flat so it sits on the floor
+  let p = Array.from({ length: N }, (_, i) => {
+    const a = (i + (r() - 0.5) * 0.35) / N * 2 * Math.PI;
+    const k = (1 + am[0] * Math.sin(2 * a + ph[0]) + am[1] * Math.sin(3 * a + ph[1]) + am[2] * Math.sin(5 * a + ph[2]))
+      * (1 + (r() - 0.5) * 0.07);
+    const y = Math.sin(a) * k;
+    return [Math.cos(a) * k * sx, y > flat ? flat + (y - flat) * 0.3 : y];
+  });
+  // smooth closed curve through points: catmull-rom as cubic beziers
+  const segs = pts => pts.map((b, i) => {
+    const a = pts[(i - 1 + N) % N], c = pts[(i + 1) % N], e = pts[(i + 2) % N];
+    return [b, [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6], [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6], c];
+  });
+  const sample = pts => segs(pts).flatMap(([a, b, c, d]) => Array.from({ length: 16 }, (_, j) => bezier(a, b, c, d, j / 16)));
+  // fit drawn curve (not just points): centred, bottom on y=156, at most 184 wide and 132 tall
+  let q = sample(p);
+  const xs = q.map(v => v[0]), ys = q.map(v => v[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const k = Math.min(184 / (x1 - x0), 132 / (y1 - y0));
+  p = p.map(([x, y]) => [100 + (x - (x0 + x1) / 2) * k, 156 - (y1 - y) * k]);
+  q = sample(p);
+  const d = `M${p[0].map(r2).join(' ')}${segs(p).map(([, b, c, e]) => `C${[b, c, e].map(v => v.map(r2).join(' ')).join(' ')}`).join('')}Z`;
+  const top = Math.min(...q.map(v => v[1]));
+
+  // highest outline crossing of a vertical line: top edge at x
+  const edge = x => {
+    let best = Infinity;
+    q.forEach((a, i) => {
+      const b = q[(i + 1) % q.length];
+      if ((a[0] - x) * (b[0] - x) <= 0 && a[0] !== b[0]) best = Math.min(best, a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]));
+    });
+    return best;
+  };
+  // even-odd point-in-polygon test against sampled outline
+  const inside = (x, y) => {
+    let c = false;
+    for (let i = 0, j = q.length - 1; i < q.length; j = i++) {
+      const [xi, yi] = q[i], [xj, yj] = q[j];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  };
+  // eye plus its contact shadow lies wholly on stone
+  const fits = (cx, cy, rr) => Array.from({ length: 24 }, (_, i) => i / 12 * Math.PI)
+    .every(a => inside(cx + Math.cos(a) * (rr + 4), cy + Math.sin(a) * (rr + 4)));
+  // highest centre that clears top edge by `gap` and fits; Infinity if it fits nowhere above the floor
+  const seat = (cx, rr, gap) => {
+    let cy = Math.max(...Array.from({ length: 9 }, (_, i) => {
+      const dx = (i / 4 - 1) * rr;
+      return edge(cx + dx) + Math.sqrt(rr * rr - dx * dx) + gap;
+    }));
+    while (cy + rr <= 148 && !fits(cx, cy, rr)) cy += 1;
+    return cy + rr <= 148 ? cy : Infinity;
+  };
+  let ra = 18 + r() * 4, rb = ra - 1 - r() * 3;
+  if (r() < 0.5) [ra, rb] = [rb, ra];
+  let span = ra + rb + 8 + r() * 8;
+  const off = (r() - 0.5) * 8, gap = 6 + r() * 4;
+  // narrow or steep-shouldered stones: pull eyes together, then shrink them, until both fit
+  let cl, cr, yl, yr;
+  for (let tries = 0; ; tries++) {
+    cl = 100 - span / 2 + off; cr = cl + span;
+    yl = seat(cl, ra, gap); yr = seat(cr, rb, gap);
+    if ((yl < Infinity && yr < Infinity) || tries > 80) break;
+    if (span > ra + rb + 9) span -= 2;
+    else { ra *= 0.95; rb *= 0.95; span = ra + rb + 8; }
+  }
+  // same height where both still fit there, like a careful sticker job
+  const base = Math.max(yl, yr);
+  const eyes = [[cl, yl, ra], [cr, yr, rb]].map(([cx, cy, rr]) => {
+    const y = fits(cx, base, rr) ? base : cy;
+    return { cx: r2(cx), cy: r2(y), r: r2(rr), p: r2(rr * 0.5) };
+  });
+  return { kind, d, outline: q.map(v => v.map(r2)), top: r2(top), eyes };
+}
+
+// standalone svg of stone surface for a kind and seed: gradient, lit fractal noise, mineral specks
+export function stoneSVG(kind, seed) {
+  const st = STONES[kind], sd = seed % 100000 + 1;
+  const specks = st.specks.map(([col, th], i) => {
+    const dark = th < 0.5, rgb = [1, 3, 5].map(j => r2(parseInt(col.slice(j, j + 2), 16) / 255));
+    return `<feTurbulence type="fractalNoise" baseFrequency="${st.sf}" numOctaves="2" seed="${sd + 7 + i}" result="n${i}"/>`
+      + `<feColorMatrix in="n${i}" type="matrix" values="0 0 0 0 ${rgb[0]} 0 0 0 0 ${rgb[1]} 0 0 0 0 ${rgb[2]} ${dark ? -22 : 22} 0 0 0 ${r2(dark ? 22 * th : -22 * th)}" result="c${i}"/>`
+      + `<feComposite in="c${i}" in2="${i ? `s${i - 1}` : 'lit'}" operator="over" result="s${i}"/>`;
+  }).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="160" viewBox="0 0 200 160">`
+    + `<defs><linearGradient id="g" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="${st.top}"/><stop offset="1" stop-color="${st.bot}"/></linearGradient>`
+    + `<filter id="f" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">`
+    + `<feTurbulence type="fractalNoise" baseFrequency="${st.bf}" numOctaves="${st.oct}" seed="${sd}" result="n"/>`
+    + `<feDiffuseLighting in="n" surfaceScale="${st.bump}" lighting-color="#fff" result="l"><feDistantLight azimuth="225" elevation="${st.el}"/></feDiffuseLighting>`
+    + `<feComposite in="SourceGraphic" in2="l" operator="arithmetic" k1="1.18" result="lit"/>${specks}</filter></defs>`
+    + `<rect width="200" height="160" fill="url(#g)" filter="url(#f)"/></svg>`;
+}
+
+// inner svg markup; stone image fills body and lids, so lids are the same rock
+// app.js moves groups with ids pupil-l/pupil-r; presentation attributes only, no style attributes (CSP)
+export function rockMarkup(shape, stoneHref) {
+  const { d, eyes, kind } = shape;
+  const eye = ({ cx, cy, r, p }, side) => {
+    const at = (deg, rr) => [cx + Math.cos(deg * Math.PI / 180) * rr, cy + Math.sin(deg * Math.PI / 180) * rr].map(r2);
+    const [h0, h1] = [at(195, r * 0.76), at(262, r * 0.76)], glint = at(-34, r * 0.6), rl = r * 1.25;
+    return `<g class="eye eye-${side}">`
+      + `<circle fill="url(#eye-shadow)" cx="${r2(cx + 1.5)}" cy="${r2(cy + 2.5)}" r="${r2(r + 2.5)}"/>`
+      + `<circle fill="url(#paper)" cx="${cx}" cy="${cy}" r="${r}"/>`
+      + `<g id="pupil-${side}"><circle fill="url(#pupil-shadow)" cx="${r2(cx + 1)}" cy="${r2(cy + 2)}" r="${r2(p + 2)}"/>`
+      + `<circle fill="#121212" cx="${cx}" cy="${cy}" r="${p}"/></g>`
+      + `<clipPath id="clip-${side}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>`
+      + `<g clip-path="url(#clip-${side})">`
+      + `<g class="lid"><rect fill="url(#stone)" x="${r2(cx - r)}" y="${r2(cy - 3 * r)}" width="${r2(2 * r)}" height="${r2(2 * r)}"/>`
+      + `<rect fill="#000" fill-opacity=".14" x="${r2(cx - r)}" y="${r2(cy - 3 * r)}" width="${r2(2 * r)}" height="${r2(2 * r)}"/>`
+      + `<path stroke="#000" stroke-opacity=".6" stroke-width="2" d="M${r2(cx - r)} ${r2(cy - r)}H${r2(cx + r)}"/></g>`
+      + `<g class="low"><circle fill="url(#stone)" cx="${cx}" cy="${r2(cy + r + rl)}" r="${r2(rl)}"/>`
+      + `<circle fill="#000" fill-opacity=".1" stroke="#000" stroke-opacity=".45" stroke-width="1.4" cx="${cx}" cy="${r2(cy + r + rl)}" r="${r2(rl)}"/></g></g>`
+      + `<circle fill="none" stroke="#000" stroke-opacity=".22" stroke-width="1.2" cx="${cx}" cy="${cy}" r="${r2(r - 0.5)}"/>`
+      + `<circle fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".8" cx="${cx}" cy="${cy}" r="${r2(r - 1.6)}"/>`
+      + `<path fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="${r2(r * 0.13)}" stroke-linecap="round" d="M${h0.join(' ')}A${r2(r * 0.76)} ${r2(r * 0.76)} 0 0 1 ${h1.join(' ')}"/>`
+      + `<circle fill="#fff" fill-opacity=".85" cx="${glint[0]}" cy="${glint[1]}" r="${r2(r * 0.07)}"/></g>`;
+  };
+  return '<defs>'
+    + `<pattern id="stone" patternUnits="userSpaceOnUse" width="200" height="160"><image id="stone-img" width="200" height="160" preserveAspectRatio="none" href="${stoneHref}"/></pattern>`
+    + '<radialGradient id="shade" cx=".35" cy=".25" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>'
+    + '<radialGradient id="paper" cx=".42" cy=".38" r=".65"><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#dcdcdc"/></radialGradient>'
+    + '<radialGradient id="eye-shadow"><stop offset=".75" stop-opacity=".4"/><stop offset="1" stop-opacity="0"/></radialGradient>'
+    + '<radialGradient id="pupil-shadow"><stop offset=".6" stop-opacity=".25"/><stop offset="1" stop-opacity="0"/></radialGradient>'
+    + '</defs>'
+    + `<path fill="${STONES[kind].bot}" d="${d}"/><path fill="url(#stone)" d="${d}"/>`
+    + `<path fill="url(#shade)" stroke="#000" stroke-opacity=".18" d="${d}"/>`
+    + eye(eyes[0], 'l') + eye(eyes[1], 'r');
 }

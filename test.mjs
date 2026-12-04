@@ -275,3 +275,50 @@ function zigzag(a, b, legs, stepPx) {
     assert.equal(parseRecord('{"v":1,"affection":400}').affection, 100);
   }
 }
+
+// ---- rock drawing
+{
+  const { rng, rockShape, stoneSVG, rockMarkup, STONES } = R;
+  const a = rng(42), b = rng(42);
+  for (let i = 0; i < 5; i++) assert.equal(a(), b(), 'rng is deterministic');
+  assert.deepEqual(rockShape(123), rockShape(123), 'same seed, same rock');
+  assert.notEqual(rockShape(123).d, rockShape(124).d, 'different seed, different rock');
+
+  // even-odd point in polygon
+  const inside = (poly, [x, y]) => {
+    let c = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [xi, yi] = poly[i], [xj, yj] = poly[j];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  };
+  const kinds = new Set();
+  for (let i = 1; i <= 2000; i++) {
+    const seed = Math.imul(i, 2654435761) >>> 0 || 1;
+    const { kind, outline, eyes, top } = rockShape(seed);
+    kinds.add(kind);
+    const xs = outline.map(p => p[0]), ys = outline.map(p => p[1]);
+    assert.ok(Math.min(...xs) >= 7.5 && Math.max(...xs) <= 192.5, `seed ${seed} fits the box`);
+    assert.ok(Math.abs(Math.max(...ys) - 156) < 0.6 && top >= 23.5, `seed ${seed} rests on the floor`);
+    for (const { cx, cy, r, p } of eyes) {
+      assert.ok([cx, cy, r, p].every(Number.isFinite), `seed ${seed}: eye placed`);
+      assert.ok(p < r && r >= 14 && r <= 22.01, `seed ${seed}: eye sizes`);
+      for (let k = 0; k < 24; k++) {
+        const ang = k / 24 * 2 * Math.PI;
+        assert.ok(inside(outline, [cx + Math.cos(ang) * (r + 3), cy + Math.sin(ang) * (r + 3)]), `seed ${seed}: eye sits on the rock`);
+      }
+    }
+    const [l, rr] = eyes;
+    assert.ok(Math.hypot(rr.cx - l.cx, rr.cy - l.cy) >= l.r + rr.r + 6, `seed ${seed}: eyes do not overlap`);
+  }
+  assert.deepEqual([...kinds].sort(), Object.keys(STONES).sort(), 'every stone kind turns up');
+
+  const shape = rockShape(99), m = rockMarkup(shape, 'data:x');
+  for (const id of ['pupil-l', 'pupil-r', 'clip-l', 'clip-r', 'stone', 'stone-img']) assert.ok(m.includes(`id="${id}"`), `markup has ${id}`);
+  assert.ok(!/\sstyle=|<script|\son\w+=/i.test(m), 'no inline style or handlers (CSP)');
+  assert.ok(!/NaN|undefined|Infinity/.test(m), 'all numbers resolved');
+  const svg = stoneSVG(shape.kind, 99);
+  assert.ok(svg.startsWith('<svg xmlns=') && svg.includes('seed="100"') && !/NaN|undefined/.test(svg));
+  assert.equal(stoneSVG('basalt', 4294967295).match(/seed="(\d+)"/)[1], String(4294967295 % 100000 + 1), 'turbulence seed stays small');
+}
