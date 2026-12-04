@@ -337,6 +337,8 @@ function zigzag(a, b, legs, stepPx) {
   assert.equal(Object.fromEntries(statRows({ ...DEFAULTS }, 0, 5)).together, 'since today');
   assert.equal(Object.fromEntries(statRows({ ...DEFAULTS, firstSeen: 1 }, 100, 1 + 86400e3)).together, '1 day');
   assert.equal(Object.fromEntries(statRows({ ...DEFAULTS }, 100, 0)).fondness, 'devoted');
+  for (const [a, band] of [[0, 'wary'], [14.9, 'wary'], [15, 'warming up'], [29.9, 'warming up'], [30, 'fond of you'],
+    [59.9, 'fond of you'], [60, 'devoted']]) assert.equal(Object.fromEntries(statRows(DEFAULTS, a, 0)).fondness, band);
 }
 
 // ---- rock drawing
