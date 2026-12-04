@@ -464,6 +464,7 @@ function openName(focus) {
   input.value = rec.name || '';
   form.hidden = false;
   if (focus) input.focus(); // not on auto prompt: no keyboard popping up mid-stroke
+  else announce(form.querySelector('label').textContent);
 }
 form.addEventListener('submit', e => {
   e.preventDefault();
