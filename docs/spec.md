@@ -80,7 +80,9 @@ Constraints the research surfaced
 ### 5.1 Scene
 
 - Full-viewport stage, `#fff`, `100dvh` (fallback `100vh`), no scroll; first-paint text only in action row and footer.
-- Invisible floor at 68% of stage height. Soft grey ellipse shadow under the rock; shrinks and fades as the rock rises.
+- Invisible floor at 68% of stage height, raised when needed to stay 8px above the top of the controls (short or
+  landscape viewports, name form open, large text), but never closer than one rock height to the top. Soft grey
+  ellipse shadow under the rock; shrinks and fades as the rock rises.
 - Rock width `clamp(140px, 34vmin, 300px)`, centred horizontally, resting on the floor.
 - Below the floor: action row (`pet` `lift` `toss`), then footer. Both lowercase, quiet, text-only, AA contrast
   (`#5f5f5f` on white, 6.4:1).
@@ -269,7 +271,8 @@ One `localStorage` key, `petrock`, JSON:
   dizzy orbit). At rest the page is idle; blinks and snores are `setTimeout`s.
 - `dt` clamped to 1/30 s so a slow frame or tab switch cannot tunnel the rock through the floor.
 - Tab hidden: loop stops, time recorded. Visible again: idle timers advance by the gap, greeting if 5 min or more.
-- Resize and orientation change: recompute floor and walls, clamp the rock inside, snap to floor if resting.
+- Resize, orientation change and controls resize (name form, count, text size): recompute floor and walls, clamp
+  the rock inside, snap to floor if resting.
 - `pointercancel` and `lostpointercapture` behave like release with zero velocity.
 - Multi-touch: only the first pointer on the rock counts until it is released.
 - Context menu and text selection suppressed on the rock only (`user-select: none`, `contextmenu` prevented).
