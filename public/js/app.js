@@ -448,7 +448,8 @@ $('name-skip').addEventListener('click', () => { form.hidden = true; rec.namePro
 $('rename').addEventListener('click', () => openName(true));
 function applyName() { document.title = rec.name ? `${rec.name} · petrock` : 'petrock'; label(); }
 
-function soundLabel() { soundBtn.textContent = rec.muted ? 'sound off' : 'sound on'; }
+// labelled with what a click does
+function soundLabel() { soundBtn.textContent = rec.muted ? 'sound on' : 'sound off'; }
 soundBtn.addEventListener('click', () => { rec.muted = !rec.muted; soundLabel(); saveNow(); play('chirp'); });
 
 $('forget').addEventListener('click', () => {
