@@ -250,11 +250,12 @@ function placeBubble() {
   bubbleEl.style.transform = `translate(${x}px, ${y}px)`;
 }
 
-let annAt = 0, annLast = '', annTimer = 0;
-function announce(text) {
-  if (text === annLast) return;
+let annAt = 0, annLast = '', annNext = '', annTimer = 0;
+function announce(text) { // queue joins messages so same-tick mood and bubble both reach the live region
+  if (annNext ? annNext.endsWith(text) : text === annLast) return;
+  annNext = annNext ? `${annNext} ${text}` : text;
   clearTimeout(annTimer);
-  annTimer = setTimeout(() => { live.textContent = text; annLast = text; annAt = performance.now(); },
+  annTimer = setTimeout(() => { live.textContent = annLast = annNext; annNext = ''; annAt = performance.now(); },
     Math.max(0, annAt + 2000 - performance.now()));
 }
 
