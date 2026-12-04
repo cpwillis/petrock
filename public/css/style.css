@@ -60,17 +60,16 @@ body { overflow: hidden; overscroll-behavior: none; font: 15px/1.4 system-ui, -a
 .controls > * > * { pointer-events: auto; }
 .actions, .footer, .name { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .25rem .5rem; }
 .actions[hidden], .name[hidden], .footer [hidden] { display: none; }
-button, .footer a {
+button, .panel a {
   font: inherit; color: var(--muted); background: none; border: 0; border-radius: .4rem;
   padding: .35rem .6rem; min-width: 24px; min-height: 24px; cursor: pointer; text-decoration: none;
 }
-button:hover, .footer a:hover { text-decoration: underline; }
+button:hover, .panel a:hover { text-decoration: underline; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .actions button { color: var(--ink); font-size: 1.05rem; }
 .footer { color: var(--muted); font-size: .85rem; }
-.footer .aff { flex-basis: 100%; text-align: center; font-size: .75rem; }
 
-/* stats: native popover, centred in the top layer */
+/* stats and info: native popovers, centred in the top layer */
 .panel {
   width: min(22rem, calc(100vw - 2rem)); padding: 1.25rem 1.5rem; border: 2px solid var(--ink); border-radius: 1rem;
   background: #fff; color: var(--ink);
@@ -81,6 +80,8 @@ button:hover, .footer a:hover { text-decoration: underline; }
 .panel dl { display: grid; grid-template-columns: 1fr auto; gap: .3rem 1.5rem; margin: 0; }
 .panel dt { color: var(--muted); }
 .panel dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.panel .links { display: flex; gap: .25rem .5rem; flex-wrap: wrap; margin-left: -.6rem; }
+.panel .aff { color: var(--muted); font-size: .8rem; }
 .panel .panel-actions { display: flex; justify-content: flex-end; gap: .5rem; margin: 1rem -.6rem -.35rem 0; }
 .name label { flex-basis: 100%; text-align: center; }
 .name input { font: inherit; width: 12rem; padding: .3rem .5rem; border: 2px solid var(--ink); border-radius: .5rem; }

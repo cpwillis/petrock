@@ -458,7 +458,7 @@ $('forget').addEventListener('click', () => {
   location.reload();
 });
 
-// stats panel is a native popover: open, close, Esc and outside clicks need no code
+// stats and info are native popovers: open, close, Esc and outside clicks need no code
 $('stats').addEventListener('beforetoggle', e => {
   if (e.newState !== 'open') return;
   $('stats-title').textContent = rec.name ? `${rec.name}, ${stone.label}` : `your ${stone.label}`;

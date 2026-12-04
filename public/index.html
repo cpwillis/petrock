@@ -62,10 +62,7 @@
       <button type="button" id="rename" data-js hidden>rename</button>
       <button type="button" id="sound" data-js hidden>sound on</button>
       <button type="button" popovertarget="stats" data-js hidden>stats</button>
-      <a href="https://github.com/cpwillis/petrock">source</a>
-      <a href="https://cpwillis.dev/terms">terms</a>
-      <a href="https://cpwillis.dev/privacy">privacy</a>
-      <span class="aff">Not affiliated with the Pet Rock brand.</span>
+      <button type="button" popovertarget="info">info</button>
     </footer>
   </div>
   <div class="panel" id="stats" popover role="dialog" aria-labelledby="stats-title">
@@ -75,6 +72,18 @@
       <button type="button" id="forget">forget this rock</button>
       <button type="button" popovertarget="stats" popovertargetaction="hide" autofocus>close</button>
     </p>
+  </div>
+  <div class="panel" id="info" popover role="dialog" aria-labelledby="info-title">
+    <h2 id="info-title">petrock</h2>
+    <p>a rock with googly eyes. pet it, lift it, put it down. every visitor gets their own rock, and it remembers you.</p>
+    <p>your rock lives only in this browser.</p>
+    <p class="links">
+      <a href="https://github.com/cpwillis/petrock">source</a>
+      <a href="https://cpwillis.dev/terms">terms</a>
+      <a href="https://cpwillis.dev/privacy">privacy</a>
+    </p>
+    <p class="aff">Not affiliated with the Pet Rock brand.</p>
+    <p class="panel-actions"><button type="button" popovertarget="info" popovertargetaction="hide" autofocus>close</button></p>
   </div>
 </body>
 </html>
