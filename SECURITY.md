@@ -2,10 +2,8 @@
 
 ## Reporting
 
-Report vulnerabilities privately through GitHub: **Security > Advisories > Report a vulnerability** on this repository.
-Please do not open a public issue for anything exploitable.
-
-Expect an initial response within a week.
+Report vulnerabilities privately through GitHub: **Security > Advisories > Report a vulnerability**.
+Do not open a public issue for anything exploitable. Expect an initial response within a week.
 
 ## Threat model
 
