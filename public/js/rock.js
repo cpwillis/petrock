@@ -180,9 +180,11 @@ export function createMood(now = 0, affection = 0) {
 
 function setTransient(m, name, ms, now) { m.transient = name; m.until = now + ms; }
 
-// any touch wakes a sleeping rock: startled, then groggy
+// any touch wakes a sleeping rock: startled, then groggy; a held rock is never asleep
 function interact(m, now) {
-  if (now - m.lastInteraction >= T.ASLEEP_MS) { setTransient(m, 'startled', 600, now); m.groggyUntil = now + 3600; }
+  if (!m.held && now - m.lastInteraction >= T.ASLEEP_MS) {
+    setTransient(m, 'startled', 600, now); m.groggyUntil = now + 3600;
+  }
   m.lastInteraction = now;
 }
 

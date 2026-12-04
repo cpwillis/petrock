@@ -237,6 +237,14 @@ function zigzag(a, b, legs, stepPx) {
   }
   {
     const m = createMood(0);
+    moodEvent(m, { type: 'grab' }, 0);
+    for (let t = 1000; t <= 61000; t += 1000) moodTick(m, 1, t);
+    moodEvent(m, { type: 'release' }, 61000);
+    assert.equal(m.transient, null, 'a long hold is not a nap');
+    assert.equal(moodOf(m, 61100), 'flying');
+  }
+  {
+    const m = createMood(0);
     moodEvent(m, { type: 'greet' }, 0);
     assert.equal(moodOf(m, 100), 'greeting');
     assert.equal(decayAffection(80, 48 * 3600e3), 40);
