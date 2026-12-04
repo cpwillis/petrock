@@ -432,8 +432,8 @@ Deploy flow:
 
 ## 9. Performance and compatibility
 
-- Budget: HTML + CSS + JS under 40 KB uncompressed, zero web fonts (`system-ui`), zero third-party requests
-  except the beacon (deferred).
+- Budget: HTML + CSS + JS under 20 KB gzipped (60 KB raw; the prototype is 14.7 KB / 44 KB), zero web fonts
+  (`system-ui`), zero third-party requests except the beacon (deferred).
 - Lighthouse mobile: Performance at least 95; Accessibility, Best Practices, SEO 100.
 - No layout shift: rock SVG has fixed `viewBox` and sized container.
 - Support: last 2 versions of Chrome, Edge, Firefox, Safari; iOS Safari 16+; Android Chrome. Needs Pointer Events,
