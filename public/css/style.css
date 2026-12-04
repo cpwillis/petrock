@@ -72,6 +72,7 @@ button:hover, .panel a:hover { text-decoration: underline; }
 /* stats and info: native popovers, centred in the top layer */
 .panel {
   width: min(22rem, calc(100vw - 2rem)); padding: 1.25rem 1.5rem; border: 2px solid var(--ink); border-radius: 1rem;
+  max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); /* UA popover overflow:auto scrolls it */
   background: #fff; color: var(--ink);
 }
 .panel::backdrop { background: rgb(0 0 0 / .12); }

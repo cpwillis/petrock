@@ -317,7 +317,8 @@ One `localStorage` key, `petrock`, JSON:
 ### 5.12 Stats and info
 
 Two native `popover` panels opened from the footer (`popovertarget`), so open, close, Esc and outside click need no JS.
-Centred, white, 2px ink border, faint backdrop.
+Centred, white, 2px ink border, faint backdrop. Capped at the viewport height minus 2rem and scrolls inside when taller
+(400% zoom, phone landscape), so `forget` and `close` stay reachable.
 
 - `stats` (shown once JS runs): title `your {stone label}` or `{name}, {stone label}`, then rows built on each open by
   `statRows(rec, affection, now)` in `rock.js` (pure, tested): together (`since today` or `N days`), fondness (`wary`
