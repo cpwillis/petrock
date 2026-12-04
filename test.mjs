@@ -270,8 +270,12 @@ function zigzag(a, b, legs, stepPx) {
     'bad fields fall back, markup kept as text',
   );
   {
-    const good = { v: 1, name: 'Pebble', pets: 12, affection: 55.5, firstSeen: 1, lastSeen: 2, muted: true, namePrompted: true };
+    const good = {
+      v: 1, name: 'Pebble', seed: 4294967295, pets: 12,
+      affection: 55.5, firstSeen: 1, lastSeen: 2, muted: true, namePrompted: true,
+    };
     assert.deepEqual(parseRecord(JSON.stringify(good)), good, 'round trip');
+    for (const bad of [0, -1, 1.5, 2 ** 32, '7']) assert.equal(parseRecord(JSON.stringify({ v: 1, seed: bad })).seed, 0, `bad seed ${bad}`);
     assert.equal(parseRecord('{"v":1,"affection":400}').affection, 100);
   }
 }

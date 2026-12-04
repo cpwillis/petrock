@@ -285,7 +285,7 @@ export function sanitizeName(raw) {
 }
 
 export const DEFAULTS = Object.freeze({
-  v: 1, name: null, pets: 0, affection: 0, firstSeen: 0, lastSeen: 0, muted: false, namePrompted: false,
+  v: 1, name: null, seed: 0, pets: 0, affection: 0, firstSeen: 0, lastSeen: 0, muted: false, namePrompted: false,
 });
 
 // never throws; every field validated, bad fields fall back to defaults, unknown version resets
@@ -297,6 +297,7 @@ export function parseRecord(text) {
   return {
     v: 1,
     name: sanitizeName(o.name),
+    seed: Number.isInteger(o.seed) && o.seed > 0 && o.seed <= 0xffffffff ? o.seed : 0,
     pets: Number.isSafeInteger(o.pets) && o.pets >= 0 ? o.pets : 0,
     affection: Number.isFinite(o.affection) ? clamp(o.affection) : 0,
     firstSeen: time(o.firstSeen),

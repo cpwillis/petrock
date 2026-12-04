@@ -2,23 +2,21 @@
 import {
   TUNING as T, Strokes, Gesture, createBody, release, stepBody, createPupil, stepPupil, pupilSettled,
   createMood, moodEvent, moodTick, moodOf, decayAffection, MOOD_WORDS, pickLine, greetingLine,
-  sanitizeName, parseRecord, DEFAULTS,
+  sanitizeName, parseRecord, DEFAULTS, STONES, rockShape, rockMarkup, stoneSVG,
 } from './rock.js';
 
 const $ = id => document.getElementById(id);
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const stage = $('stage'), rockEl = $('rock'), shadowEl = $('shadow'), bubbleEl = $('bubble'), live = $('live');
 const liftBtn = $('act-lift'), soundBtn = $('sound'), countEl = $('count'), form = $('name-form'), input = $('name-input');
-const pupilEls = [$('pupil-l'), $('pupil-r')], controlsEl = document.querySelector('.controls');
-// eye centres and pupil travel radius (sclera r - half ring - pupil r), svg units
-const EYES = [{ cx: 76, cy: 78, R: 22 - 1.5 - 10 }, { cx: 128, cy: 80, R: 20 - 1.5 - 9 }];
+const controlsEl = document.querySelector('.controls');
 const KEY = 'petrock';
 const TRANSIENT = new Set(['startled', 'oof', 'dizzy']);
 // sound, haptic, one-shot animation on mood entry
 const ENTER = {
   happy: { sound: 'chirp' },
   annoyed: { sound: 'grumble', buzz: [30], flash: 'shake' },
-  startled: { sound: 'squeak', buzz: [10] },
+  startled: { sound: 'squeak', buzz: [10], flash: 'jolt' },
   held: { sound: 'pop', buzz: [8] },
   dizzy: { sound: 'warble', buzz: [40, 30, 40] },
   greeting: { sound: 'chirp2', buzz: [10, 40, 10] },
@@ -42,6 +40,17 @@ function saveNow() {
   try { localStorage.setItem(KEY, JSON.stringify(rec)); } catch { /* storage blocked: run stateless */ }
 }
 function save() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 1000); }
+
+// ---- per-visitor rock, drawn from stored seed
+
+if (!rec.seed) rec.seed = crypto.getRandomValues(new Uint32Array(1))[0] || 1;
+const seed = rec.seed, shape = rockShape(seed), stone = STONES[shape.kind];
+// stone: live svg image, browsers cache raster (measured 60fps at 4x cpu throttle); bake to canvas if real device janks
+rockEl.querySelector('svg').innerHTML = rockMarkup(shape, `data:image/svg+xml,${encodeURIComponent(stoneSVG(shape.kind, seed))}`);
+const pupilEls = [$('pupil-l'), $('pupil-r')];
+// eye centres and pupil travel radius (eye r - rim - pupil r), svg units
+const EYES = shape.eyes.map(e => ({ cx: e.cx, cy: e.cy, R: e.r - 1 - e.p }));
+
 
 // ---- layout
 
@@ -140,7 +149,7 @@ function refreshMood(t) {
   if (m !== shown) { shown = m; rockEl.dataset.mood = m; label(); onEnter(m, t); kick(); } // new pupil target
   return m;
 }
-function label() { rockEl.setAttribute('aria-label', `${rec.name || 'a rock'} with googly eyes, ${MOOD_WORDS[shown]}`); }
+function label() { rockEl.setAttribute('aria-label', `${rec.name ? `${rec.name}, a` : 'a'} ${stone.label} with googly eyes, ${MOOD_WORDS[shown]}`); }
 
 let lastBubble = -1e9, lastLine = null;
 function onEnter(m, t) {
@@ -190,7 +199,7 @@ function handle(ev, t) {
 function onLand(speed, t) {
   const kind = moodEvent(mood, { type: 'land', speed }, t);
   play('thud', Math.min(1, speed / T.LAND_HARD));
-  if (kind !== 'soft') flash('squash');
+  if (kind !== 'soft') flash('jolt');
   if (kind === 'oof') buzz([25]);
   refreshMood(t);
 }
@@ -218,7 +227,7 @@ function say(text, t = performance.now()) {
 }
 function placeBubble() {
   const [bw, bh] = bubbleSize;
-  const x = clamp(body.x - bw / 2, 8, Math.max(8, W - bw - 8)), y = Math.max(8, body.y - h / 2 - bh - 14);
+  const x = clamp(body.x - bw / 2, 8, Math.max(8, W - bw - 8)), y = Math.max(8, body.y - h / 2 + shape.top * s - bh - 14);
   bubbleEl.style.transform = `translate(${x}px, ${y}px)`;
 }
 
@@ -437,7 +446,7 @@ function soundLabel() { soundBtn.textContent = rec.muted ? 'sound off' : 'sound 
 soundBtn.addEventListener('click', () => { rec.muted = !rec.muted; soundLabel(); saveNow(); play('chirp'); });
 
 $('forget').addEventListener('click', () => {
-  if (!confirm(`forget ${rec.name || 'your rock'}? this can't be undone.`)) return;
+  if (!confirm(`forget ${rec.name || 'your rock'}? a different rock will take its place. this can't be undone.`)) return;
   skipSave = true;
   try { localStorage.removeItem(KEY); } catch { /* nothing to forget */ }
   location.reload();
@@ -468,7 +477,9 @@ document.addEventListener('visibilitychange', () => {
 addEventListener('pagehide', saveNow);
 addEventListener('storage', e => { // another tab saved or forgot: adopt it so this tab never writes stale data back
   if (e.key !== KEY && e.key !== null) return;
-  rec = load(); mood.affection = rec.affection; applyName(); soundLabel(); showCount();
+  rec = load();
+  if (rec.seed !== seed) { skipSave = true; location.reload(); return; } // forgotten or replaced: a different rock
+  mood.affection = rec.affection; applyName(); soundLabel(); showCount();
 });
 function relayout() {
   layout();

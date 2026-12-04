@@ -23,6 +23,9 @@ body { overflow: hidden; overscroll-behavior: none; font: 15px/1.4 system-ui, -a
   cursor: grab; will-change: transform;
 }
 .rock.held { cursor: grabbing; }
+/* only the painted stone and eyes take input, not the empty corners of the box */
+.rock, .rock svg { pointer-events: none; }
+.rock svg > * { pointer-events: visiblePainted; }
 .rock svg { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 100%; }
 
 .shadow {
@@ -70,48 +73,32 @@ button:hover, .footer a:hover { text-decoration: underline; }
 .name input { font: inherit; width: 12rem; padding: .3rem .5rem; border: 2px solid var(--ink); border-radius: .5rem; }
 
 /* expressions: data-mood sets the knobs, parts read them */
-.rock { --lid: 0; --squint: 0; --cheek: 0; }
-.eye-l { --r: 22px; }
-.eye-r { --r: 20px; }
-.lid { transform: translateY(calc(var(--r) * 2 * var(--lid))); transition: transform .12s ease-out; }
-.low { transform: translateY(calc(var(--r) * -1 * var(--squint))); transition: transform .12s ease-out; }
-.cheek { opacity: var(--cheek); transition: opacity .3s; }
-.brow { opacity: 0; transform-box: fill-box; transform-origin: center; transition: transform .2s, opacity .2s; }
+.rock { --lid: 0; --squint: 0; }
+/* lids are 2r tall and slide down 2r * --lid; lower lids are 2.5r tall and rise r * --squint (rock.js rockMarkup) */
+.lid { transform-box: fill-box; transform: translateY(calc(100% * var(--lid))); transition: transform .12s ease-out; }
+.low { transform-box: fill-box; transform: translateY(calc(-40% * var(--squint))); transition: transform .12s ease-out; }
 
 .rock[data-mood=content] { --lid: .12; }
-.rock[data-mood=happy] { --squint: .55; --cheek: 1; }
-.rock[data-mood=purring] { --lid: .15; --squint: .8; --cheek: 1; }
-.rock[data-mood=greeting] { --squint: .5; --cheek: 1; }
+.rock[data-mood=happy] { --squint: .55; }
+.rock[data-mood=purring] { --lid: .15; --squint: .8; }
+.rock[data-mood=greeting] { --squint: .5; }
 .rock[data-mood=annoyed] { --lid: .45; }
 .rock[data-mood=dizzy] { --lid: .35; }
 .rock[data-mood=sleepy] { --lid: .55; }
 /* closed: upper lid edge meets the lower lid just below centre */
 .rock[data-mood=asleep], .rock[data-mood=oof], .rock.blink { --lid: .6; --squint: 1; }
 
-.rock:is([data-mood=content], [data-mood=sleepy]) .brow { opacity: 1; }
-.rock:is([data-mood=happy], [data-mood=purring], [data-mood=greeting]) .brow { opacity: 1; transform: translateY(-4px); }
-.rock:is([data-mood=startled], [data-mood=held], [data-mood=flying]) .brow { opacity: 1; transform: translateY(-9px); }
-.rock[data-mood=annoyed] .brow { opacity: 1; }
-.rock[data-mood=annoyed] .brow-l { transform: translateY(4px) rotate(14deg); }
-.rock[data-mood=annoyed] .brow-r { transform: translateY(4px) rotate(-14deg); }
-.rock[data-mood=oof] .brow { opacity: 1; transform: translateY(5px); }
-.rock[data-mood=dizzy] .brow { opacity: 1; animation: wobble .5s ease-in-out infinite alternate; }
-.rock[data-mood=dizzy] .brow-r { animation-direction: alternate-reverse; }
-
-.rock.squash svg { animation: squash .22s ease-out; }
+.rock.jolt svg { animation: jolt .22s ease-out; }
 .rock.shake svg { animation: shake .3s ease-in-out; }
 .rock.wiggle svg { animation: wiggle .35s ease-in-out; }
 
-@keyframes wobble { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
-@keyframes squash { 35% { transform: scale(1.12, .86); } }
+@keyframes jolt { 35% { transform: translateY(3%); } }
 @keyframes shake { 25% { transform: translateX(-4%); } 75% { transform: translateX(4%); } }
 @keyframes wiggle { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .rock svg, .rock .brow { animation: none !important; }
-  .rock[data-mood=dizzy] .brow-l { transform: rotate(-12deg); }
-  .rock[data-mood=dizzy] .brow-r { transform: rotate(12deg); }
-  .lid, .low, .brow { transition: none; }
+  .rock svg { animation: none !important; }
+  .lid, .low { transition: none; }
 }
 
 /* 404 */
