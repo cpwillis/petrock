@@ -514,7 +514,7 @@ setInterval(() => { // 1 Hz: irritation, idle moods, snoring, nagging to be put 
   const m = refreshMood(t);
   if (m === 'asleep' && ++snores % 4 === 0) {
     play('snore');
-    if (snores % 12 === 0) say(pickLine('asleep', rec.name), t);
+    if (snores % 12 === 0) say(pickLine('asleep', rec.name, Math.random, lastLine), t);
   }
   if (m === 'restless' && t - lastBubble >= 5000) {
     say(pickLine('restless', rec.name, Math.random, lastLine), t);
