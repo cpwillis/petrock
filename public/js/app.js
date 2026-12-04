@@ -254,7 +254,7 @@ function placeBubble() {
 let annAt = 0, annLast = '', annNext = '', annTimer = 0;
 function announce(text) { // queue joins messages so same-tick mood and bubble both reach the live region
   if (annNext ? annNext.endsWith(text) : text === annLast) return;
-  annNext = annNext ? `${annNext} ${text}` : text;
+  annNext = annNext ? `${annNext.replace(/[^.!?]$/, '$&.')} ${text}` : text; // "hey" + mood: "hey. the rock is..."
   clearTimeout(annTimer);
   annTimer = setTimeout(() => { live.textContent = annLast = annNext; annNext = ''; annAt = performance.now(); },
     Math.max(0, annAt + 2000 - performance.now()));
