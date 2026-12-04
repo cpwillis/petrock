@@ -16,8 +16,8 @@ Hobby project: no support, no warranty, no guarantee of service.
 - **Poke**: tap it.
 - Hold it for more than 4 s and it asks to be put down, getting more irritated the longer you hold on.
 - Leave it alone and it gets sleepy, then falls asleep.
-- The `pet` `lift` `toss` buttons do the same without dragging. While lifted, arrow keys move it, a click places it,
-  Escape drops it.
+- The `poke` `pet` `lift` `toss` buttons do the same without dragging. While lifted, arrow keys move it, a click
+  places it, Escape drops it.
 - `stats` shows what you have done together and holds `forget this rock`; `info` has source, terms and privacy links.
 
 ## Local development

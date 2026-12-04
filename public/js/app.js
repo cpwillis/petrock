@@ -420,6 +420,7 @@ $('act-pet').addEventListener('click', () => {
 });
 liftBtn.addEventListener('click', () => (kbHeld ? drop() : liftUp()));
 $('act-toss').addEventListener('click', toss);
+$('act-poke').addEventListener('click', () => handle({ type: 'poke' }, performance.now()));
 
 function liftUp() {
   if (body.held) return;

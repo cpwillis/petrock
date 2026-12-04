@@ -39,7 +39,7 @@ Non-goals (add when there is a reason)
 | Hosting | Workers static assets, not legacy Pages (Cloudflare's current path for new static sites) |
 | Tooling | `wrangler@4` + `wrangler.jsonc`. The new `cf` CLI is still beta, so not adopted |
 | Policies | `info` panel links to shared `https://cpwillis.dev/terms` and `/privacy` (new tab); no per-site policy pages |
-| Action row | `pet` `lift` `toss` always visible, quiet styling; doubles as onboarding |
+| Action row | `poke` `pet` `lift` `toss` always visible, quiet styling; doubles as onboarding |
 | Sound default | On, low volume, starts on first touch; footer toggle mutes sound and haptics, labelled with its action |
 | Footer | `rename` `sound off` `stats` `info`; counts, forget, links and the affiliation line live in the panels |
 | Long hold | Held over `HELD_LONG_MS` it asks to be put down and gets irritated |
@@ -87,7 +87,7 @@ Constraints the research surfaced
   landscape viewports, name form open, large text), but never closer than one rock height to the top. Soft grey
   ellipse shadow under the rock; shrinks and fades as the rock rises.
 - Rock width `clamp(140px, 34vmin, 300px)`, centred horizontally, resting on the floor.
-- Below the floor: action row (`pet` `lift` `toss`), then footer. Both lowercase, quiet, text-only, AA contrast
+- Below the floor: action row (`poke` `pet` `lift` `toss`), then footer. Both lowercase, quiet, text-only, AA contrast
   (`#5f5f5f` on white, 6.4:1).
 - Footer: `rename · sound off · stats · info` (5.12).
 - `<noscript>`: "This rock needs JavaScript to have feelings." The rock is drawn by JS from the visitor's seed, so
@@ -150,6 +150,7 @@ shut), above `LAND_HARD` dizzy (pupils orbit for 2.5 s, half lids). Stone does n
 
 Non-drag alternatives (WCAG 2.5.7 and keyboard), in the action row:
 
+- `poke`: the same as a tap on the rock.
 - `pet`: one gentle stroke animation and its reaction per activation.
 - `lift`: rock rises to 40% height in the held state; label becomes `drop`. While held this way, clicking or
   tapping anywhere on the stage drops it at that x (G219 click-to-place); arrow keys move it by 5% of stage width;
