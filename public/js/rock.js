@@ -274,3 +274,34 @@ export function greetingLine(msAway, name, rand = Math.random) {
   return pickLine('greeting', name, rand);
 }
 
+
+// ---- name and storage record
+
+// NFC, strip control/format chars (incl. bidi overrides), collapse whitespace, max 24 code points; blank = null
+export function sanitizeName(raw) {
+  if (typeof raw !== 'string') return null;
+  const s = raw.normalize('NFC').replace(/\p{C}/gu, '').replace(/\s+/gu, ' ').trim();
+  return Array.from(s).slice(0, 24).join('').trim() || null;
+}
+
+export const DEFAULTS = Object.freeze({
+  v: 1, name: null, pets: 0, affection: 0, firstSeen: 0, lastSeen: 0, muted: false, namePrompted: false,
+});
+
+// never throws; every field validated, bad fields fall back to defaults, unknown version resets
+export function parseRecord(text) {
+  let o;
+  try { o = JSON.parse(text); } catch { return { ...DEFAULTS }; }
+  if (!o || typeof o !== 'object' || o.v !== 1) return { ...DEFAULTS };
+  const time = v => (Number.isFinite(v) && v >= 0 && v <= 8.64e15 ? v : 0);
+  return {
+    v: 1,
+    name: sanitizeName(o.name),
+    pets: Number.isSafeInteger(o.pets) && o.pets >= 0 ? o.pets : 0,
+    affection: Number.isFinite(o.affection) ? clamp(o.affection) : 0,
+    firstSeen: time(o.firstSeen),
+    lastSeen: time(o.lastSeen),
+    muted: o.muted === true,
+    namePrompted: o.namePrompted === true,
+  };
+}

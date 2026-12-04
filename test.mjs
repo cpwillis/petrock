@@ -246,3 +246,32 @@ function zigzag(a, b, legs, stepPx) {
   }
 }
 
+
+// ---- name
+{
+  const { sanitizeName } = R;
+  assert.equal(sanitizeName(' Peb\u202Eble\u0000   Rock '), 'Pebble Rock', 'controls and bidi stripped');
+  assert.equal(sanitizeName('é'), 'é', 'NFC');
+  assert.equal(Array.from(sanitizeName('\u{1FAA8}'.repeat(30))).length, 24, 'emoji count as one');
+  assert.equal(sanitizeName('a'.repeat(25)), 'a'.repeat(24));
+  assert.equal(sanitizeName('   '), null);
+  assert.equal(sanitizeName(42), null);
+}
+
+// ---- storage record
+{
+  const { parseRecord, DEFAULTS } = R;
+  for (const bad of ['not json', 'null', '[]', '"x"', '{"v":2,"pets":5}', null]) {
+    assert.deepEqual(parseRecord(bad), { ...DEFAULTS }, `defaults for ${bad}`);
+  }
+  assert.deepEqual(
+    parseRecord('{"v":1,"pets":-3,"affection":"x","name":"<b>hi</b>","muted":"yes","firstSeen":1e20,"lastSeen":5}'),
+    { ...DEFAULTS, name: '<b>hi</b>', lastSeen: 5 },
+    'bad fields fall back, markup kept as text',
+  );
+  {
+    const good = { v: 1, name: 'Pebble', pets: 12, affection: 55.5, firstSeen: 1, lastSeen: 2, muted: true, namePrompted: true };
+    assert.deepEqual(parseRecord(JSON.stringify(good)), good, 'round trip');
+    assert.equal(parseRecord('{"v":1,"affection":400}').affection, 100);
+  }
+}
