@@ -141,6 +141,12 @@ function zigzag(a, b, legs, stepPx) {
     }
   }
   {
+    const c = createBody(400, 100);
+    release(c, 0, 0);
+    stepBody(c, 1, bounds);
+    assert.ok(Math.abs(c.vy - TUNING.GRAVITY * TUNING.MAX_DT) < 1e-9, 'a 1 s dt is clamped');
+  }
+  {
     const b = createBody(400, 100);
     release(b, 0, 0);
     let l = null;
