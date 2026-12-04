@@ -91,7 +91,7 @@ button:hover, .panel a:hover { text-decoration: underline; }
 .panel dt { color: var(--muted); }
 .panel dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .panel .links { display: flex; gap: .25rem .5rem; flex-wrap: wrap; margin-left: -.6rem; }
-.panel .aff { color: var(--muted); font-size: .8rem; }
+.aff { color: var(--muted); font-size: .8rem; }
 .panel .panel-actions { display: flex; justify-content: flex-end; gap: .5rem; margin: 1rem -.6rem -.35rem 0; }
 /* no popover support: hide panels and their buttons rather than leave them stuck in flow */
 @supports not selector(:popover-open) { [popover], [popovertarget] { display: none; } }
