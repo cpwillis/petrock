@@ -162,7 +162,7 @@ export function pupilSettled(p, target = { x: 0, y: 0 }) {
   let ex = target.x, ey = target.y + T.GRAVITY_EYE / k;
   const d = Math.hypot(ex, ey);
   if (d > R) { ex *= R / d; ey *= R / d; }
-  return Math.hypot(p.vx, p.vy) < 0.5 && Math.hypot(p.x - ex, p.y - ey) < 0.1;
+  return Math.hypot(p.vx, p.vy) < 1 && Math.hypot(p.x - ex, p.y - ey) < 0.1;
 }
 
 // ---- mood

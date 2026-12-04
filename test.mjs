@@ -161,15 +161,16 @@ function zigzag(a, b, legs, stepPx) {
     assert.ok(pupilSettled(p));
   }
   // reduced motion rests higher (stiffer spring); low target pins pupil on rim; both must still settle,
-  // via the two-arg call app.js makes: pupilSettled picks up k and R from the last stepPupil
-  for (const [target, R, reduced] of [
+  // via the two-arg call app.js makes: pupilSettled picks up k and R from the last stepPupil; small eye at 30 fps too
+  for (const [target, R, reduced, dt = 1 / 60] of [
     [{ x: 0, y: 0 }, 10.5, true], [{ x: 0, y: 0.6 * 10.5 }, 10.5, true],
     [{ x: 0, y: 0.85 * 10.5 }, 10.5, false], [{ x: 0, y: 0.85 * 9.5 }, 9.5, false],
+    [{ x: 0, y: 0.85 * 6 }, 6, false, 1 / 30],
   ]) {
     const p = createPupil();
     let i = 0;
-    for (; i < 600 && !pupilSettled(p, target); i++) stepPupil(p, 1 / 60, R, target, undefined, reduced);
-    assert.ok(i < 600, `settles target ${target.y} R ${R} reduced ${reduced}`);
+    for (; i < 600 && !pupilSettled(p, target); i++) stepPupil(p, dt, R, target, undefined, reduced);
+    assert.ok(i < 600, `settles target ${target.y} R ${R} reduced ${reduced} dt ${dt}`);
   }
 }
 
