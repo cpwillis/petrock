@@ -243,6 +243,8 @@ One `localStorage` key, `petrock`, JSON:
   `v` resets the whole record. A corrupt value never throws.
 - All access wrapped in `try/catch`. If storage is unavailable the toy runs stateless and says nothing about it.
 - Writes debounced 1 s, plus a flush on `visibilitychange` to hidden and on `pagehide`.
+- Another tab's write (`storage` event) replaces this tab's record and affection, so an older tab never overwrites
+  newer data or undoes `forget`.
 - `forget` in the footer: native `confirm("forget {name}? this can't be undone.")`, then removes the key and reloads.
 
 ### 5.9 Sound, haptics, motion

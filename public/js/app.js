@@ -466,6 +466,10 @@ document.addEventListener('visibilitychange', () => {
   kick();
 });
 addEventListener('pagehide', saveNow);
+addEventListener('storage', e => { // another tab saved or forgot: adopt it so this tab never writes stale data back
+  if (e.key !== KEY && e.key !== null) return;
+  rec = load(); mood.affection = rec.affection; applyName(); soundLabel(); showCount();
+});
 function relayout() {
   layout();
   if (body.resting) body.y = bounds.maxY;
