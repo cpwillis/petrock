@@ -445,7 +445,7 @@ function toss() {
     performance.now());
 }
 addEventListener('keydown', e => {
-  if (!kbHeld) return;
+  if (!kbHeld || e.target === input || document.querySelector('.panel:popover-open')) return; // keys belong to those
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
     e.preventDefault();
     liftTo.x = clamp(liftTo.x + (e.key === 'ArrowLeft' ? -1 : 1) * W * 0.05, bounds.minX, bounds.maxX);
