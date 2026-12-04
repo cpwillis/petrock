@@ -258,7 +258,7 @@ export function moodTick(m, dtSeconds, now = -Infinity) {
   m.irritation = clamp(m.irritation - T.IRRITATION_DECAY * dtSeconds);
 }
 
-// displayed mood, first match wins (spec 5.5)
+// displayed mood, first match wins
 export function moodOf(m, now) {
   if (m.transient && now < m.until) return m.transient;
   if (m.held) return restless(m, now) ? 'restless' : 'held';

@@ -39,7 +39,7 @@ One self-check covers `public/js/rock.js` (gestures, physics, mood, stats, rock 
 node test.mjs
 ```
 
-Calibration knobs (spec 6.4) live in `TUNING` at the top of `public/js/rock.js`.
+Calibration knobs live in `TUNING` at the top of `public/js/rock.js`.
 
 ## Deployment
 
