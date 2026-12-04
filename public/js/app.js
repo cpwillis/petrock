@@ -127,6 +127,7 @@ function eyeTarget(eye, m, t) {
   if (m === 'sleepy') return { x: 0, y: eye.R * 0.6 };
   if (m === 'purring') return { x: 0, y: eye.R * 0.3 };
   if (m === 'restless') return { x: 0, y: eye.R * 0.8 };
+  if (m === 'startled' || m === 'greeting') return { x: 0, y: 0 };
   if (pointer && body.resting && (pointer.mouse || t < pointer.until)) {
     const ex = body.x + (eye.cx - 100) * s, ey = body.y + (eye.cy - 80) * s;
     const dx = pointer.x - ex, dy = pointer.y - ey, d = Math.hypot(dx, dy) || 1;
