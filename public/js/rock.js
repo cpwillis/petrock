@@ -152,9 +152,12 @@ export function stepPupil(p, dt, R, target = { x: 0, y: 0 }, accel = { x: 0, y: 
   return p;
 }
 
-// at rest: slow, and the spring balances gravity
-export function pupilSettled(p, target = { x: 0, y: 0 }) {
-  const fx = -T.EYE_K * (p.x - target.x), fy = -T.EYE_K * (p.y - target.y) + T.GRAVITY_EYE;
-  return Math.hypot(p.vx, p.vy) < 0.5 && Math.hypot(fx, fy) < 6;
+// at rest: slow and at stepPupil's rest point (same k as stepPupil; pulled onto rim when gravity sag leaves R)
+export function pupilSettled(p, target = { x: 0, y: 0 }, R = Infinity, reduced = false) {
+  const k = reduced ? T.EYE_K * 2 : T.EYE_K;
+  let ex = target.x, ey = target.y + T.GRAVITY_EYE / k;
+  const d = Math.hypot(ex, ey);
+  if (d > R) { ex *= R / d; ey *= R / d; }
+  return Math.hypot(p.vx, p.vy) < 0.5 && Math.hypot(p.x - ex, p.y - ey) < 0.1;
 }
 
