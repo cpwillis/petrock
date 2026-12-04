@@ -406,11 +406,16 @@ addEventListener('pointermove', e => {
   pointer = { x: e.clientX, y: e.clientY, mouse: true };
   if (body.resting) kick();
 }, { passive: true });
+let panelAtDown = false; // popover light dismiss closes panel before click lands
 stage.addEventListener('pointerdown', e => {
+  panelAtDown = !!document.querySelector('.panel:popover-open');
   if (rockEl.contains(e.target)) return;
   const t = performance.now();
   if (e.pointerType !== 'mouse') { pointer = { x: e.clientX, y: e.clientY, mouse: false, until: t + 1500 }; kick(); }
-  if (kbHeld) { body.x = clamp(e.clientX, bounds.minX, bounds.maxX); drop(); } // click-to-place (WCAG G219)
+});
+stage.addEventListener('click', e => { // click-to-place (WCAG G219) on click, so sliding off cancels (SC 2.5.2)
+  if (!kbHeld || panelAtDown || rockEl.contains(e.target)) return;
+  body.x = clamp(e.clientX, bounds.minX, bounds.maxX); drop();
 });
 // first gesture anywhere unlocks audio
 for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => audio(), { capture: true, once: true });
