@@ -74,7 +74,7 @@ Constraints the research surfaced
 
 - Product name is always lowercase one word `petrock`. Never "Pet Rock", never with ®/™.
 - `<title>`, meta description, OG tags and README describe it as "a rock with googly eyes", not as a pet rock product.
-- README, `info` panel and 404 page carry "Not affiliated with or endorsed by the owner of the PET ROCK trademark."
+- `info` panel carries "Not affiliated with or endorsed by the owner of the PET ROCK trademark."
 - All art and copy original. No reference to the 1975 box, carrying case or owner's manual.
 - No monetisation of any kind.
 

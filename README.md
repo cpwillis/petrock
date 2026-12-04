@@ -3,7 +3,7 @@
 A rock with googly eyes on a white screen. Pet it, pick it up, throw it, name it. It has feelings about all of that.
 No accounts, no backend, everything runs in the browser and remembers you in `localStorage`.
 
-Live at <https://petrock.cpwillis.dev>. Not affiliated with or endorsed by the owner of the PET ROCK trademark.
+Live at <https://petrock.cpwillis.dev>.
 
 Hobby project: no support, no warranty, no guarantee of service.
 [Terms](https://cpwillis.dev/terms) · [Privacy](https://cpwillis.dev/privacy)
