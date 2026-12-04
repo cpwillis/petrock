@@ -100,7 +100,8 @@ function frame(t) {
   render(vx, dt);
 
   const busy = body.held || !body.resting || !settled || tilt !== 0 || gesture.mode === 'pending'
-    || (mood.transient && t < mood.until) || (m === 'dizzy' && !reduced);
+    || (mood.transient && t < mood.until) || (m === 'dizzy' && !reduced)
+    || (pointer && !pointer.mouse && t < pointer.until); // touch gaze must run out, then recentre
   if (busy) kick();
 }
 
@@ -136,7 +137,7 @@ function render(vx = 0, dt = 0) {
 
 function refreshMood(t) {
   const m = moodOf(mood, t);
-  if (m !== shown) { shown = m; rockEl.dataset.mood = m; label(); onEnter(m, t); }
+  if (m !== shown) { shown = m; rockEl.dataset.mood = m; label(); onEnter(m, t); kick(); } // new pupil target
   return m;
 }
 function label() { rockEl.setAttribute('aria-label', `${rec.name || 'a rock'} with googly eyes, ${MOOD_WORDS[shown]}`); }
