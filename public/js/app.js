@@ -9,7 +9,7 @@ const $ = id => document.getElementById(id);
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const stage = $('stage'), rockEl = $('rock'), shadowEl = $('shadow'), bubbleEl = $('bubble'), live = $('live');
 const liftBtn = $('act-lift'), soundBtn = $('sound'), countEl = $('count'), form = $('name-form'), input = $('name-input');
-const pupilEls = [$('pupil-l'), $('pupil-r')];
+const pupilEls = [$('pupil-l'), $('pupil-r')], controlsEl = document.querySelector('.controls');
 // eye centres and pupil travel radius (sclera r - half ring - pupil r), svg units
 const EYES = [{ cx: 76, cy: 78, R: 22 - 1.5 - 10 }, { cx: 128, cy: 80, R: 20 - 1.5 - 9 }];
 const KEY = 'petrock';
@@ -49,7 +49,8 @@ let W, H, w, h, s, floorY, bounds, shadowH;
 function layout() {
   W = innerWidth; H = innerHeight;
   w = rockEl.offsetWidth; h = rockEl.offsetHeight; s = w / 200;
-  floorY = H * 0.68;
+  // 68% of height, raised to stay 8px above controls, never within one rock height of top
+  floorY = Math.max(h, Math.min(H * 0.68, controlsEl.getBoundingClientRect().top - 8));
   shadowH = shadowEl.offsetHeight;
   bounds = { minX: w / 2, maxX: W - w / 2, minY: h / 2, maxY: floorY - h / 2 };
 }
@@ -77,6 +78,8 @@ function frame(t) {
   if (kbHeld && liftTo) {
     const k = reduced ? 1 : Math.min(1, dt * 10);
     body.x += (liftTo.x - body.x) * k; body.y += (liftTo.y - body.y) * k;
+    // raised floor can sit above liftTo
+    body.x = clamp(body.x, bounds.minX, bounds.maxX); body.y = clamp(body.y, bounds.minY, bounds.maxY);
   }
   const landing = stepBody(body, dt, bounds, s, reduced);
   if (landing !== null) onLand(landing, t);
@@ -462,16 +465,20 @@ document.addEventListener('visibilitychange', () => {
   kick();
 });
 addEventListener('pagehide', saveNow);
-addEventListener('resize', () => {
+function relayout() {
   layout();
   if (body.resting) body.y = bounds.maxY;
   body.x = clamp(body.x, bounds.minX, bounds.maxX);
   body.y = clamp(body.y, bounds.minY, bounds.maxY);
-  if (gesture.mode === 'idle') gesture = new Gesture(s);
-  hover = new Strokes(s);
   render();
   kick();
+}
+addEventListener('resize', () => {
+  relayout();
+  if (gesture.mode === 'idle') gesture = new Gesture(s);
+  hover = new Strokes(s);
 });
+new ResizeObserver(relayout).observe(controlsEl); // name form, count, text size move the floor
 
 if (!rec.firstSeen) rec.firstSeen = Date.now();
 const away = rec.lastSeen ? Date.now() - rec.lastSeen : 0;
