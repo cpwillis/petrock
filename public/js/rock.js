@@ -329,7 +329,7 @@ const FONDNESS = [[60, 'devoted'], [30, 'fond of you'], [15, 'warming up'], [0, 
 export function statRows(rec, affection, nowMs) {
   const days = rec.firstSeen ? Math.floor(Math.max(0, nowMs - rec.firstSeen) / 86400000) : 0;
   return [
-    ['together', days ? `${days} day${days === 1 ? '' : 's'}` : 'since today'],
+    ['together', days ? `${days} day${days === 1 ? '' : 's'}` : 'under a day'],
     ['fondness', FONDNESS.find(([min]) => affection >= min)[1]],
     ['petted', times(rec.pets)],
     ['lifted', times(rec.lifts)],

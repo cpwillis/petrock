@@ -334,7 +334,7 @@ function zigzag(a, b, legs, stepPx) {
   assert.equal(rows.lifted, '2 times');
   assert.equal(rows['hard landings'], '3');
   assert.equal(rows['longest hold'], '14 s');
-  assert.equal(Object.fromEntries(statRows({ ...DEFAULTS }, 0, 5)).together, 'since today');
+  assert.equal(Object.fromEntries(statRows({ ...DEFAULTS }, 0, 5)).together, 'under a day');
   assert.equal(Object.fromEntries(statRows({ ...DEFAULTS, firstSeen: 1 }, 100, 1 + 86400e3)).together, '1 day');
   assert.equal(Object.fromEntries(statRows({ ...DEFAULTS }, 100, 0)).fondness, 'devoted');
   for (const [a, band] of [[0, 'wary'], [14.9, 'wary'], [15, 'warming up'], [29.9, 'warming up'], [30, 'fond of you'],

@@ -321,7 +321,7 @@ Centred, white, 2px ink border, faint backdrop. Capped at the viewport height mi
 (400% zoom, phone landscape), so `forget` and `close` stay reachable.
 
 - `stats` (shown once JS runs): title `your {stone label}` or `{name}, {stone label}`, then rows built on each open by
-  `statRows(rec, affection, now)` in `rock.js` (pure, tested): together (`since today` or `N days`), fondness (`wary`
+  `statRows(rec, affection, now)` in `rock.js` (pure, tested): together (`under a day` or `N days`), fondness (`wary`
   under 15, `warming up`, `fond of you` from 30, `devoted` from 60), petted, lifted, thrown, poked, hard landings, naps,
   longest hold. Then `forget this rock` and `close`.
 - `info` (works without JS): one-line pitch, "your rock lives only in this browser.", links `source` `terms` `privacy`
