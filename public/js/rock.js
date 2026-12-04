@@ -257,7 +257,7 @@ export const LINES = {
   happy: ['{name} is pleased.', 'good human.', 'warm hands.'],
   purring: ['prrr', 'more of that', '{name} approves', 'yes. there.'],
   annoyed: ['gently.', 'i am a rock, not a drum', 'personal space.', 'hm.'],
-  startled: ['!', 'hey', 'was napping'],
+  startled: ['!', 'hey'],
   held: ['whoa', 'i can see my spot from here', 'higher than usual'],
   restless: ['hey. put me down.', 'i would like the ground back.', 'rocks go on the floor.', 'down. please.', 'this is not my spot.'],
   oof: ['oof', 'floor: confirmed'],
