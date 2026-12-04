@@ -463,11 +463,15 @@ function openName(focus) {
 form.addEventListener('submit', e => {
   e.preventDefault();
   const name = sanitizeName(input.value);
+  if (form.contains(document.activeElement)) $('rename').focus(); // hiding the form would drop focus to body
   form.hidden = true; rec.namePrompted = true;
   if (name) { rec.name = name; applyName(); say(`${name}. i like it.`); }
   saveNow();
 });
-$('name-skip').addEventListener('click', () => { form.hidden = true; rec.namePrompted = true; saveNow(); });
+$('name-skip').addEventListener('click', () => {
+  if (form.contains(document.activeElement)) $('rename').focus();
+  form.hidden = true; rec.namePrompted = true; saveNow();
+});
 $('rename').addEventListener('click', () => openName(true));
 function applyName() { document.title = rec.name ? `${rec.name} · petrock` : 'petrock'; label(); }
 
