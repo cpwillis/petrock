@@ -133,12 +133,14 @@ export function stepBody(b, dt, bounds, s = 1, reduced = false) {
 
 // ---- pupils (svg units, viewBox 200 wide)
 
-export function createPupil() { return { x: 0, y: 0, vx: 0, vy: 0 }; }
+// k, R: spring and radius of last stepPupil, so pupilSettled(p, target) finds the same rest point
+export function createPupil() { return { x: 0, y: 0, vx: 0, vy: 0, k: T.EYE_K, R: Infinity }; }
 
 // damped spring toward target inside circle of radius R; accel = rock's acceleration in svg units/s²
 export function stepPupil(p, dt, R, target = { x: 0, y: 0 }, accel = { x: 0, y: 0 }, reduced = false) {
   dt = Math.min(dt, T.MAX_DT);
   const k = reduced ? T.EYE_K * 2 : T.EYE_K, c = reduced ? T.EYE_C * 4 : T.EYE_C;
+  p.k = k; p.R = R;
   const ax = -k * (p.x - target.x) - c * p.vx - accel.x * T.EYE_ACCEL;
   const ay = -k * (p.y - target.y) - c * p.vy - accel.y * T.EYE_ACCEL + T.GRAVITY_EYE;
   p.vx += ax * dt; p.vy += ay * dt;
@@ -152,9 +154,9 @@ export function stepPupil(p, dt, R, target = { x: 0, y: 0 }, accel = { x: 0, y: 
   return p;
 }
 
-// at rest: slow and at stepPupil's rest point (same k as stepPupil; pulled onto rim when gravity sag leaves R)
-export function pupilSettled(p, target = { x: 0, y: 0 }, R = Infinity, reduced = false) {
-  const k = reduced ? T.EYE_K * 2 : T.EYE_K;
+// at rest: slow and at last stepPupil's rest point (its k; pulled onto rim when gravity sag leaves its R)
+export function pupilSettled(p, target = { x: 0, y: 0 }) {
+  const { k, R } = p;
   let ex = target.x, ey = target.y + T.GRAVITY_EYE / k;
   const d = Math.hypot(ex, ey);
   if (d > R) { ex *= R / d; ey *= R / d; }

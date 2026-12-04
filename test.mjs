@@ -153,14 +153,15 @@ function zigzag(a, b, legs, stepPx) {
     assert.ok(Math.abs(p.x) < 0.1 && Math.abs(p.y - TUNING.GRAVITY_EYE / TUNING.EYE_K) < 0.2, `settles low ${p.x},${p.y}`);
     assert.ok(pupilSettled(p));
   }
-  // reduced motion rests higher (stiffer spring); low target pins pupil on rim; both must still settle
+  // reduced motion rests higher (stiffer spring); low target pins pupil on rim; both must still settle,
+  // via the two-arg call app.js makes: pupilSettled picks up k and R from the last stepPupil
   for (const [target, R, reduced] of [
     [{ x: 0, y: 0 }, 10.5, true], [{ x: 0, y: 0.6 * 10.5 }, 10.5, true],
     [{ x: 0, y: 0.85 * 10.5 }, 10.5, false], [{ x: 0, y: 0.85 * 9.5 }, 9.5, false],
   ]) {
     const p = createPupil();
     let i = 0;
-    for (; i < 600 && !pupilSettled(p, target, R, reduced); i++) stepPupil(p, 1 / 60, R, target, undefined, reduced);
+    for (; i < 600 && !pupilSettled(p, target); i++) stepPupil(p, 1 / 60, R, target, undefined, reduced);
     assert.ok(i < 600, `settles target ${target.y} R ${R} reduced ${reduced}`);
   }
 }
