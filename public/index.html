@@ -59,15 +59,22 @@
       <button type="button" id="act-toss">toss</button>
     </div>
     <footer class="footer">
-      <span id="count" hidden></span>
       <button type="button" id="rename" data-js hidden>rename</button>
       <button type="button" id="sound" data-js hidden>sound on</button>
-      <button type="button" id="forget" data-js hidden>forget</button>
+      <button type="button" popovertarget="stats" data-js hidden>stats</button>
       <a href="https://github.com/cpwillis/petrock">source</a>
       <a href="https://cpwillis.dev/terms">terms</a>
       <a href="https://cpwillis.dev/privacy">privacy</a>
       <span class="aff">Not affiliated with the Pet Rock brand.</span>
     </footer>
+  </div>
+  <div class="panel" id="stats" popover role="dialog" aria-labelledby="stats-title">
+    <h2 id="stats-title">your rock</h2>
+    <dl id="stats-list"></dl>
+    <p class="panel-actions">
+      <button type="button" id="forget">forget this rock</button>
+      <button type="button" popovertarget="stats" popovertargetaction="hide" autofocus>close</button>
+    </p>
   </div>
 </body>
 </html>

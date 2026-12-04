@@ -1,4 +1,4 @@
-// petrock core: gesture, physics, pupils, mood, lines, name, storage record, rock drawing
+// petrock core: gesture, physics, pupils, mood, lines, name, storage record, stats, rock drawing
 // pure, no DOM: imported by app.js in browser and test.mjs in node
 
 // calibration knobs; px values for a 200px-wide rock, callers pass s = rockWidth / 200
@@ -291,7 +291,8 @@ export function sanitizeName(raw) {
 }
 
 export const DEFAULTS = Object.freeze({
-  v: 1, name: null, seed: 0, pets: 0, affection: 0, firstSeen: 0, lastSeen: 0, muted: false, namePrompted: false,
+  v: 1, name: null, seed: 0, pets: 0, lifts: 0, throws: 0, pokes: 0, bumps: 0, naps: 0, longestHold: 0,
+  affection: 0, firstSeen: 0, lastSeen: 0, muted: false, namePrompted: false,
 });
 
 // never throws; every field validated, bad fields fall back to defaults, unknown version resets
@@ -300,17 +301,40 @@ export function parseRecord(text) {
   try { o = JSON.parse(text); } catch { return { ...DEFAULTS }; }
   if (!o || typeof o !== 'object' || o.v !== 1) return { ...DEFAULTS };
   const time = v => (Number.isFinite(v) && v >= 0 && v <= 8.64e15 ? v : 0);
+  const count = v => (Number.isSafeInteger(v) && v >= 0 ? v : 0);
   return {
     v: 1,
     name: sanitizeName(o.name),
     seed: Number.isInteger(o.seed) && o.seed > 0 && o.seed <= 0xffffffff ? o.seed : 0,
-    pets: Number.isSafeInteger(o.pets) && o.pets >= 0 ? o.pets : 0,
+    pets: count(o.pets), lifts: count(o.lifts), throws: count(o.throws), pokes: count(o.pokes),
+    bumps: count(o.bumps), naps: count(o.naps), longestHold: count(o.longestHold),
     affection: Number.isFinite(o.affection) ? clamp(o.affection) : 0,
     firstSeen: time(o.firstSeen),
     lastSeen: time(o.lastSeen),
     muted: o.muted === true,
     namePrompted: o.namePrompted === true,
   };
+}
+
+// ---- stats
+
+const times = n => `${n} time${n === 1 ? '' : 's'}`;
+const FONDNESS = [[60, 'devoted'], [30, 'fond of you'], [15, 'warming up'], [0, 'wary']];
+
+// [label, value] rows for stats panel; nowMs is wall-clock time
+export function statRows(rec, affection, nowMs) {
+  const days = rec.firstSeen ? Math.floor(Math.max(0, nowMs - rec.firstSeen) / 86400000) : 0;
+  return [
+    ['together', days ? `${days} day${days === 1 ? '' : 's'}` : 'since today'],
+    ['fondness', FONDNESS.find(([min]) => affection >= min)[1]],
+    ['petted', times(rec.pets)],
+    ['lifted', times(rec.lifts)],
+    ['thrown', times(rec.throws)],
+    ['poked', times(rec.pokes)],
+    ['hard landings', String(rec.bumps)],
+    ['naps', String(rec.naps)],
+    ['longest hold', `${Math.round(rec.longestHold / 1000)} s`],
+  ];
 }
 
 // ---- rock: one per visitor, drawn from a seed

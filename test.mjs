@@ -287,13 +287,29 @@ function zigzag(a, b, legs, stepPx) {
   );
   {
     const good = {
-      v: 1, name: 'Pebble', seed: 4294967295, pets: 12,
+      v: 1, name: 'Pebble', seed: 4294967295, pets: 12, lifts: 3, throws: 2, pokes: 5, bumps: 1, naps: 4, longestHold: 9000,
       affection: 55.5, firstSeen: 1, lastSeen: 2, muted: true, namePrompted: true,
     };
     assert.deepEqual(parseRecord(JSON.stringify(good)), good, 'round trip');
     for (const bad of [0, -1, 1.5, 2 ** 32, '7']) assert.equal(parseRecord(JSON.stringify({ v: 1, seed: bad })).seed, 0, `bad seed ${bad}`);
+    assert.equal(parseRecord('{"v":1,"lifts":2.5,"naps":-1}').lifts, 0, 'counts are whole and non-negative');
     assert.equal(parseRecord('{"v":1,"affection":400}').affection, 100);
   }
+}
+
+// ---- stats
+{
+  const { statRows, DEFAULTS } = R;
+  const rows = Object.fromEntries(statRows({ ...DEFAULTS, pets: 1, lifts: 2, bumps: 3, longestHold: 14400, firstSeen: 1000 }, 35, 1000 + 3 * 86400e3));
+  assert.equal(rows.together, '3 days');
+  assert.equal(rows.fondness, 'fond of you');
+  assert.equal(rows.petted, '1 time');
+  assert.equal(rows.lifted, '2 times');
+  assert.equal(rows['hard landings'], '3');
+  assert.equal(rows['longest hold'], '14 s');
+  assert.equal(Object.fromEntries(statRows({ ...DEFAULTS }, 0, 5)).together, 'since today');
+  assert.equal(Object.fromEntries(statRows({ ...DEFAULTS, firstSeen: 1 }, 100, 1 + 86400e3)).together, '1 day');
+  assert.equal(Object.fromEntries(statRows({ ...DEFAULTS }, 100, 0)).fondness, 'devoted');
 }
 
 // ---- rock drawing

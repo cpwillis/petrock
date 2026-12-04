@@ -2,13 +2,13 @@
 import {
   TUNING as T, Strokes, Gesture, createBody, release, stepBody, createPupil, stepPupil, pupilSettled,
   createMood, moodEvent, moodTick, moodOf, decayAffection, MOOD_WORDS, pickLine, greetingLine,
-  sanitizeName, parseRecord, DEFAULTS, STONES, rockShape, rockMarkup, stoneSVG,
+  sanitizeName, parseRecord, DEFAULTS, statRows, STONES, rockShape, rockMarkup, stoneSVG,
 } from './rock.js';
 
 const $ = id => document.getElementById(id);
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const stage = $('stage'), rockEl = $('rock'), shadowEl = $('shadow'), bubbleEl = $('bubble'), live = $('live');
-const liftBtn = $('act-lift'), soundBtn = $('sound'), countEl = $('count'), form = $('name-form'), input = $('name-input');
+const liftBtn = $('act-lift'), soundBtn = $('sound'), form = $('name-form'), input = $('name-input');
 const controlsEl = document.querySelector('.controls');
 const KEY = 'petrock';
 const TRANSIENT = new Set(['startled', 'oof', 'dizzy']);
@@ -158,15 +158,17 @@ function onEnter(m, t) {
   const fx = ENTER[m];
   if (fx) { play(fx.sound); if (fx.buzz) buzz(fx.buzz); if (fx.flash) flash(fx.flash); }
   announce(`${rec.name || 'the rock'} is ${MOOD_WORDS[m]}.`);
+  if (m === 'asleep') { rec.naps++; save(); }
   if (m === 'greeting') return; // greet() says its own line
   if (TRANSIENT.has(m) || m === 'restless' || (Math.random() < 0.6 && t - lastBubble >= 4000)) say(pickLine(m, rec.name, Math.random, lastLine), t);
 }
 
 function handle(ev, t) {
   switch (ev.type) {
-    case 'poke': moodEvent(mood, ev, t); break;
+    case 'poke': moodEvent(mood, ev, t); rec.pokes++; save(); break;
     case 'grab':
       moodEvent(mood, ev, t);
+      rec.lifts++; save();
       body.held = true; body.resting = false;
       rockEl.classList.add('held');
       if (drag) {
@@ -178,14 +180,16 @@ function handle(ev, t) {
       rockEl.classList.remove('held');
       const vx = reduced ? 0 : ev.vx, vy = reduced ? 0 : ev.vy;
       release(body, vx, vy);
+      rec.longestHold = Math.max(rec.longestHold, Math.round(t - mood.heldSince));
       moodEvent(mood, ev, t);
       const speed = Math.hypot(vx, vy) / s;
-      if (speed > 800) play('whoosh', Math.min(1, speed / T.THROW_MAX));
+      if (speed > 800) { play('whoosh', Math.min(1, speed / T.THROW_MAX)); rec.throws++; }
+      save();
       break;
     }
     case 'stroke': {
       const kind = moodEvent(mood, ev, t);
-      rec.pets++; showCount(); save();
+      rec.pets++; save();
       if (kind === 'gentle') {
         gentleCount++;
         if (gentleCount >= 5 && !rec.name && !rec.namePrompted && form.hidden) openName(false);
@@ -201,7 +205,7 @@ function handle(ev, t) {
 function onLand(speed, t) {
   const kind = moodEvent(mood, { type: 'land', speed }, t);
   play('thud', Math.min(1, speed / T.LAND_HARD));
-  if (kind !== 'soft') flash('jolt');
+  if (kind !== 'soft') { flash('jolt'); rec.bumps++; save(); }
   if (kind === 'oof') buzz([25]);
   refreshMood(t);
 }
@@ -453,10 +457,17 @@ $('forget').addEventListener('click', () => {
   try { localStorage.removeItem(KEY); } catch { /* nothing to forget */ }
   location.reload();
 });
-function showCount() {
-  countEl.hidden = rec.pets === 0;
-  countEl.textContent = `petted ${rec.pets} time${rec.pets === 1 ? '' : 's'}`;
-}
+
+// stats panel is a native popover: open, close, Esc and outside clicks need no code
+$('stats').addEventListener('beforetoggle', e => {
+  if (e.newState !== 'open') return;
+  $('stats-title').textContent = rec.name ? `${rec.name}, ${stone.label}` : `your ${stone.label}`;
+  $('stats-list').replaceChildren(...statRows(rec, mood.affection, Date.now()).flatMap(([k, v]) => {
+    const dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = k; dd.textContent = v;
+    return [dt, dd];
+  }));
+});
 
 // ---- lifecycle
 
@@ -486,7 +497,7 @@ addEventListener('storage', e => { // another tab saved or forgot: adopt it so t
   if (e.key !== KEY && e.key !== null) return;
   rec = load();
   if (rec.seed !== seed) { skipSave = true; location.reload(); return; } // forgotten or replaced: a different rock
-  mood.affection = rec.affection; applyName(); soundLabel(); showCount();
+  mood.affection = rec.affection; applyName(); soundLabel();
 });
 function relayout() {
   layout();
@@ -501,12 +512,12 @@ addEventListener('resize', () => {
   if (gesture.mode === 'idle') gesture = new Gesture(s);
   hover = new Strokes(s);
 });
-new ResizeObserver(relayout).observe(controlsEl); // name form, count, text size move the floor
+new ResizeObserver(relayout).observe(controlsEl); // name form and text size move the floor
 
 if (!rec.firstSeen) rec.firstSeen = Date.now();
 const away = rec.lastSeen ? Date.now() - rec.lastSeen : 0;
 for (const el of document.querySelectorAll('[data-js]')) el.hidden = false;
-applyName(); soundLabel(); showCount(); render();
+applyName(); soundLabel(); render();
 if (away >= 3600e3) greet(away, now0);
 saveNow();
 blinkLater();

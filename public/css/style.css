@@ -69,6 +69,19 @@ button:hover, .footer a:hover { text-decoration: underline; }
 .actions button { color: var(--ink); font-size: 1.05rem; }
 .footer { color: var(--muted); font-size: .85rem; }
 .footer .aff { flex-basis: 100%; text-align: center; font-size: .75rem; }
+
+/* stats: native popover, centred in the top layer */
+.panel {
+  width: min(22rem, calc(100vw - 2rem)); padding: 1.25rem 1.5rem; border: 2px solid var(--ink); border-radius: 1rem;
+  background: #fff; color: var(--ink);
+}
+.panel::backdrop { background: rgb(0 0 0 / .12); }
+.panel h2 { margin: 0 0 .75rem; font-size: 1.1rem; font-weight: 600; }
+.panel p { margin: .5rem 0; }
+.panel dl { display: grid; grid-template-columns: 1fr auto; gap: .3rem 1.5rem; margin: 0; }
+.panel dt { color: var(--muted); }
+.panel dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.panel .panel-actions { display: flex; justify-content: flex-end; gap: .5rem; margin: 1rem -.6rem -.35rem 0; }
 .name label { flex-basis: 100%; text-align: center; }
 .name input { font: inherit; width: 12rem; padding: .3rem .5rem; border: 2px solid var(--ink); border-radius: .5rem; }
 
