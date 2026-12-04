@@ -94,7 +94,11 @@ button:hover, .panel a:hover { text-decoration: underline; }
 /* no popover support: hide panels and their buttons rather than leave them stuck in flow */
 @supports not selector(:popover-open) { [popover], [popovertarget] { display: none; } }
 .name label { flex-basis: 100%; text-align: center; }
-.name input { font: inherit; width: 12rem; padding: .3rem .5rem; border: 2px solid var(--ink); border-radius: .5rem; }
+/* 16px so iOS Safari does not zoom on focus */
+.name input {
+  font: inherit; font-size: 1rem; width: 12rem; padding: .3rem .5rem; border: 2px solid var(--ink);
+  border-radius: .5rem;
+}
 
 /* expressions: data-mood sets the knobs, parts read them */
 .rock { --lid: 0; --squint: 0; }
