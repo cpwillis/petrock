@@ -430,7 +430,7 @@ $('act-toss').addEventListener('click', toss);
 $('act-poke').addEventListener('click', () => handle({ type: 'poke' }, performance.now()));
 
 function liftUp() {
-  if (body.held) return;
+  if (body.held || drag) return;
   handle({ type: 'grab' }, performance.now());
   kbHeld = true;
   liftTo = { x: body.x, y: Math.max(bounds.minY, Math.min(H * 0.4, bounds.maxY - h / 2)) }; // rise above raised floor
