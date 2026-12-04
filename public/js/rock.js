@@ -271,7 +271,7 @@ export const LINES = {
 export function pickLine(mood, name, rand = Math.random, last = null) {
   const pool = LINES[mood];
   if (!pool) return null;
-  const fill = i => pool[i].replaceAll('{name}', name || 'rock');
+  const fill = i => pool[i].replaceAll('{name}', () => name || 'rock');
   let i = Math.floor(rand() * pool.length);
   if (pool.length > 1 && fill(i) === last) i = (i + 1) % pool.length;
   return fill(i);

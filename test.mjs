@@ -270,6 +270,7 @@ function zigzag(a, b, legs, stepPx) {
     const b = pickLine('purring', 'Pebble', rand, a);
     assert.notEqual(a, b, 'no immediate repeat');
     assert.equal(pickLine('purring', null, () => 0.6), 'rock approves', 'name falls back to rock');
+    assert.equal(pickLine('purring', '$&', () => 0.6), '$& approves', 'name is not a replacement pattern');
     assert.equal(pickLine('neutral', 'x'), null);
     assert.equal(greetingLine(3 * 86400e3, 'x'), "it's been 3 days. i didn't move.");
     assert.equal(greetingLine(86400e3, 'x'), "it's been a day. i didn't move.");
