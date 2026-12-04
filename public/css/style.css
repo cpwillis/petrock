@@ -130,5 +130,6 @@ button:hover, .panel a:hover { text-decoration: underline; }
 
 /* 404 */
 .lost { min-height: 100%; display: grid; place-content: center; gap: 1rem; padding: 2rem; text-align: center; }
-.lost .rock { position: static; transform: none; margin: 0 auto; cursor: default; }
+body:has(.lost) { overflow: auto; }
+.lost .rock { position: static; transform: none; margin: 0 auto; cursor: default; touch-action: auto; }
 .lost a { color: var(--ink); }
