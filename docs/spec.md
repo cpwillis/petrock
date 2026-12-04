@@ -106,8 +106,8 @@ Constraints the research surfaced
     under the top edge at a shared height, and only where the eye plus its contact shadow lies wholly on the stone
     (point in polygon against the sampled outline); narrow or steep stones pull the eyes together, then shrink them.
 - `stoneSVG(kind, seed)` is a standalone surface SVG: gradient, `feTurbulence` fractal noise lit by `feDiffuseLighting`,
-  and one to three thresholded noise layers as mineral specks. Turbulence seeds are kept under 100001 (larger values all
-  clamp to the same noise).
+  and one to three thresholded noise layers as mineral specks. Turbulence seeds are `seed % 100000 + 1` plus a small
+  per-layer offset: raw 32-bit seeds lose precision past 2^24 and clamp near 2^31, so many visitors would share noise.
 - `rockMarkup(shape, href)` is the inner markup of the rock SVG. The stone SVG goes in once as a `data:` image inside
   a `userSpaceOnUse` pattern that fills the body and both eyelids, so the lids are made of the same stone. A radial
   shade gives volume. Googly eyes: contact shadow, paper-white disc with a soft edge, pupil with its own shadow, thin
