@@ -1,0 +1,118 @@
+:root {
+  color-scheme: light;
+  --ink: #1a1a1a;
+  --muted: #5f5f5f;
+  --rock-w: clamp(140px, 34vmin, 300px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #fff; color: var(--ink); }
+body { overflow: hidden; overscroll-behavior: none; font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* stage: full viewport, floor at 68% height; app.js takes over positions, these are the pre-JS ones */
+.stage { position: fixed; inset: 0; overflow: hidden; }
+
+.rock {
+  position: absolute; left: 0; top: 0; z-index: 2;
+  width: var(--rock-w); aspect-ratio: 200 / 160;
+  transform: translate(calc(50vw - 50%), calc(68vh - 100%));
+  transform: translate(calc(50vw - 50%), calc(68dvh - 100%));
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  cursor: grab; will-change: transform;
+}
+.rock.held { cursor: grabbing; }
+.rock svg { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 100%; }
+
+.shadow {
+  position: absolute; left: 0; top: 0;
+  width: var(--rock-w); height: calc(var(--rock-w) * .14); border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / .2), transparent);
+  transform: translate(calc(50vw - 50%), calc(68vh - 50%));
+  transform: translate(calc(50vw - 50%), calc(68dvh - 50%));
+  pointer-events: none;
+}
+
+.bubble {
+  position: absolute; left: 0; top: 0; z-index: 3;
+  padding: .4rem .75rem; border: 2px solid var(--ink); border-radius: 1rem; background: #fff;
+  font-size: 1rem; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .2s;
+}
+.bubble.on { opacity: 1; }
+.bubble::after {
+  content: ""; position: absolute; left: 50%; bottom: -8px; width: 12px; height: 12px; margin-left: -6px;
+  background: #fff; border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+
+.nojs { position: absolute; left: 0; right: 0; top: 20vh; margin: 0; text-align: center; color: var(--muted); }
+
+/* controls below the floor */
+.controls {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 1;
+  display: flex; flex-direction: column; align-items: center; gap: .5rem;
+  padding: 0 1rem calc(.75rem + env(safe-area-inset-bottom));
+}
+.actions, .footer, .name { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .25rem .5rem; }
+.actions[hidden], .name[hidden], .footer [hidden] { display: none; }
+button, .footer a {
+  font: inherit; color: var(--muted); background: none; border: 0; border-radius: .4rem;
+  padding: .35rem .6rem; min-width: 24px; min-height: 24px; cursor: pointer; text-decoration: none;
+}
+button:hover, .footer a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.actions button { color: var(--ink); font-size: 1.05rem; }
+.footer { color: var(--muted); font-size: .85rem; }
+.footer .aff { flex-basis: 100%; text-align: center; font-size: .75rem; }
+.name label { flex-basis: 100%; text-align: center; }
+.name input { font: inherit; width: 12rem; padding: .3rem .5rem; border: 2px solid var(--ink); border-radius: .5rem; }
+
+/* expressions: data-mood sets the knobs, parts read them */
+.rock { --lid: 0; --squint: 0; --cheek: 0; }
+.eye-l { --r: 22px; }
+.eye-r { --r: 20px; }
+.lid { transform: translateY(calc(var(--r) * 2 * var(--lid))); transition: transform .12s ease-out; }
+.low { transform: translateY(calc(var(--r) * -1 * var(--squint))); transition: transform .12s ease-out; }
+.cheek { opacity: var(--cheek); transition: opacity .3s; }
+.brow { opacity: 0; transform-box: fill-box; transform-origin: center; transition: transform .2s, opacity .2s; }
+
+.rock[data-mood=content] { --lid: .12; }
+.rock[data-mood=happy] { --squint: .55; --cheek: 1; }
+.rock[data-mood=purring] { --lid: .15; --squint: .8; --cheek: 1; }
+.rock[data-mood=greeting] { --squint: .5; --cheek: 1; }
+.rock[data-mood=annoyed] { --lid: .45; }
+.rock[data-mood=dizzy] { --lid: .35; }
+.rock[data-mood=sleepy] { --lid: .55; }
+/* closed: upper lid edge meets the lower lid just below centre */
+.rock[data-mood=asleep], .rock[data-mood=oof], .rock.blink { --lid: .6; --squint: 1; }
+
+.rock:is([data-mood=content], [data-mood=sleepy]) .brow { opacity: 1; }
+.rock:is([data-mood=happy], [data-mood=purring], [data-mood=greeting]) .brow { opacity: 1; transform: translateY(-4px); }
+.rock:is([data-mood=startled], [data-mood=held], [data-mood=flying]) .brow { opacity: 1; transform: translateY(-9px); }
+.rock[data-mood=annoyed] .brow { opacity: 1; }
+.rock[data-mood=annoyed] .brow-l { transform: translateY(4px) rotate(14deg); }
+.rock[data-mood=annoyed] .brow-r { transform: translateY(4px) rotate(-14deg); }
+.rock[data-mood=oof] .brow { opacity: 1; transform: translateY(5px); }
+.rock[data-mood=dizzy] .brow { opacity: 1; animation: wobble .5s ease-in-out infinite alternate; }
+.rock[data-mood=dizzy] .brow-r { animation-direction: alternate-reverse; }
+
+.rock.squash svg { animation: squash .22s ease-out; }
+.rock.shake svg { animation: shake .3s ease-in-out; }
+.rock.wiggle svg { animation: wiggle .35s ease-in-out; }
+
+@keyframes wobble { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+@keyframes squash { 35% { transform: scale(1.12, .86); } }
+@keyframes shake { 25% { transform: translateX(-4%); } 75% { transform: translateX(4%); } }
+@keyframes wiggle { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .rock svg, .rock .brow { animation: none !important; }
+  .rock[data-mood=dizzy] .brow-l { transform: rotate(-12deg); }
+  .rock[data-mood=dizzy] .brow-r { transform: rotate(12deg); }
+  .lid, .low, .brow { transition: none; }
+}
+
+/* 404 */
+.lost { min-height: 100%; display: grid; place-content: center; gap: 1rem; padding: 2rem; text-align: center; }
+.lost .rock { position: static; transform: none; margin: 0 auto; cursor: default; }
+.lost a { color: var(--ink); }
