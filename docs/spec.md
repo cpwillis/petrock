@@ -475,7 +475,7 @@ Deploy flow:
 - README: one-line pitch, live link, affiliation line, hobby/no-support line, terms/privacy links, how to play,
   local dev (`npx serve public`), test (`node test.mjs`), deploy. Same shape as skribbl's.
 - CONTRIBUTING: no build, no dependencies, no inline style/script (CSP), keep `TUNING` the single place for
-  constants, run `node test.mjs`. No commitment to review.
+  calibration knobs, run `node test.mjs`. No commitment to review.
 - SECURITY: report via GitHub private advisories. Threat model: no backend, no secrets, no cookies. Only user input is
   the rock's name: sanitised, rendered with `textContent` only. The one `innerHTML` is the rock markup, built from
   constants and numbers derived from the validated integer seed; any `innerHTML` with user or stored text is a security

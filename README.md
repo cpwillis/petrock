@@ -39,7 +39,7 @@ One self-check covers `public/js/rock.js` (gestures, physics, mood, stats, rock 
 node test.mjs
 ```
 
-All feel constants live in `TUNING` at the top of `public/js/rock.js`.
+Calibration knobs (spec 6.4) live in `TUNING` at the top of `public/js/rock.js`.
 
 ## Deployment
 
