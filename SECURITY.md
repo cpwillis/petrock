@@ -17,5 +17,6 @@ petrock is static files. No backend, no Worker script, no accounts, no cookies, 
   stored text is a security bug.
 - **`localStorage`** can be edited by anyone with devtools on their own machine. `parseRecord` validates every field on
   read and falls back to defaults, so a corrupt record cannot break the page.
-- **CSP** (`public/_headers`) allows scripts only from this origin and the Cloudflare Web Analytics beacon, no inline
-  code, no framing, no form posts. Loosening it is a security change, not a feature.
+- **CSP** (`public/_headers`) allows scripts only from this origin and the Cloudflare Web Analytics beacon (injected by
+  Cloudflare at the edge, no token in the repo), no inline code, no framing, no form posts. Loosening it is a security
+  change, not a feature.

@@ -40,4 +40,5 @@ Constraints, in rough order of how likely you are to trip on them:
 - User or stored text uses `textContent`, never `innerHTML`. The one `innerHTML` is the rock markup, built from
   constants and numbers derived from the validated integer seed; `innerHTML` with user or stored text is a security bug.
 - Respect `prefers-reduced-motion`, keep the keyboard and button path working, no horizontal overflow at 375px.
-- Original art and copy only. Do not use the Pet Rock brand, packaging or manual.
+- Original art and copy only, no monetisation. Do not use the Pet Rock brand, packaging or manual. The name is always
+  lowercase `petrock`, never with ®/™.
