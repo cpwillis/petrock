@@ -166,3 +166,83 @@ function zigzag(a, b, legs, stepPx) {
   }
 }
 
+// ---- mood
+{
+  const { createMood, moodEvent, moodTick, moodOf, decayAffection } = R;
+  {
+    const m = createMood(0);
+    let t = 0;
+    for (let i = 0; i < 10; i++) { t += 300; assert.equal(moodEvent(m, { type: 'stroke', speed: 500 }, t), 'gentle'); }
+    assert.equal(moodOf(m, t), 'purring', '10 gentle strokes purr');
+    assert.equal(moodOf(m, t + 2000), 'content', 'purr stops when stroking stops');
+  }
+  {
+    const m = createMood(0);
+    for (let i = 0; i < 6; i++) moodEvent(m, { type: 'stroke', speed: 2000 }, 100 + i * 50);
+    assert.equal(moodOf(m, 500), 'annoyed', 'mashing annoys');
+    for (let i = 0; i < 4; i++) moodTick(m, 1);
+    assert.notEqual(moodOf(m, 500), 'annoyed', 'irritation decays');
+  }
+  {
+    const m = createMood(0);
+    for (let i = 0; i < 7; i++) moodEvent(m, { type: 'stroke', speed: 500 }, i * 100);
+    assert.ok(m.irritation > 0, 'too many strokes per second count as mashing');
+  }
+  {
+    const m = createMood(0);
+    moodEvent(m, { type: 'grab' }, 0);
+    assert.equal(moodOf(m, 10), 'held');
+    moodEvent(m, { type: 'release' }, 20);
+    assert.equal(moodOf(m, 30), 'flying');
+    assert.equal(moodEvent(m, { type: 'land', speed: 2000 }, 100), 'dizzy');
+    assert.equal(moodOf(m, 1000), 'dizzy');
+    assert.notEqual(moodOf(m, 2700), 'dizzy', 'dizzy expires');
+    assert.equal(moodEvent(m, { type: 'land', speed: 1000 }, 3000), 'oof');
+    assert.equal(moodEvent(m, { type: 'land', speed: 100 }, 5000), 'soft');
+  }
+  {
+    const m = createMood(0);
+    assert.equal(moodOf(m, 24999), 'neutral');
+    assert.equal(moodOf(m, 25000), 'sleepy');
+    assert.equal(moodOf(m, 60000), 'asleep');
+    moodEvent(m, { type: 'stroke', speed: 500 }, 61000);
+    assert.equal(moodOf(m, 61100), 'startled', 'woken rock is startled');
+    assert.equal(moodOf(m, 61700), 'sleepy', 'then groggy');
+    assert.equal(moodOf(m, 65000), 'neutral');
+  }
+  {
+    const m = createMood(0);
+    moodEvent(m, { type: 'grab' }, 0);
+    moodEvent(m, { type: 'poke' }, 10);
+    assert.equal(moodOf(m, 20), 'startled', 'transient beats held');
+    const p = createMood(0);
+    for (const t of [0, 500, 1000]) moodEvent(p, { type: 'poke' }, t);
+    assert.equal(p.irritation, 38, 'three quick pokes add a penalty');
+  }
+  {
+    const m = createMood(0);
+    moodEvent(m, { type: 'greet' }, 0);
+    assert.equal(moodOf(m, 100), 'greeting');
+    assert.equal(decayAffection(80, 48 * 3600e3), 40);
+    assert.equal(decayAffection(80, -5), 80);
+    assert.equal(createMood(0, 500).affection, 100);
+  }
+}
+
+// ---- lines
+{
+  const { pickLine, greetingLine, LINES } = R;
+  {
+    const seq = [0.0, 0.0];
+    const rand = () => seq.shift() ?? 0;
+    const a = pickLine('purring', 'Pebble', rand);
+    const b = pickLine('purring', 'Pebble', rand, a);
+    assert.notEqual(a, b, 'no immediate repeat');
+    assert.equal(pickLine('purring', null, () => 0.6), 'rock approves', 'name falls back to rock');
+    assert.equal(pickLine('neutral', 'x'), null);
+    assert.equal(greetingLine(3 * 86400e3, 'x'), "it's been 3 days. i didn't move.");
+    assert.equal(greetingLine(86400e3, 'x'), "it's been a day. i didn't move.");
+    assert.ok(LINES.greeting.includes(greetingLine(3600e3, 'x', () => 0)));
+  }
+}
+

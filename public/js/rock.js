@@ -163,3 +163,114 @@ export function pupilSettled(p, target = { x: 0, y: 0 }) {
   return Math.hypot(p.vx, p.vy) < 0.5 && Math.hypot(p.x - ex, p.y - ey) < 0.1;
 }
 
+// ---- mood
+
+export const MOOD_WORDS = {
+  neutral: 'calm', content: 'content', happy: 'happy', purring: 'purring', annoyed: 'annoyed',
+  startled: 'startled', held: 'being held', flying: 'flying', oof: 'winded', dizzy: 'dizzy',
+  sleepy: 'sleepy', asleep: 'asleep', greeting: 'glad to see you',
+};
+
+export function createMood(now = 0, affection = 0) {
+  return {
+    affection: clamp(affection), irritation: 0, lastInteraction: now, lastGentle: -Infinity,
+    transient: null, until: 0, groggyUntil: 0, held: false, flying: false, strokeTimes: [], pokes: [],
+  };
+}
+
+function setTransient(m, name, ms, now) { m.transient = name; m.until = now + ms; }
+
+// any touch wakes a sleeping rock: startled, then groggy
+function interact(m, now) {
+  if (now - m.lastInteraction >= T.ASLEEP_MS) { setTransient(m, 'startled', 600, now); m.groggyUntil = now + 3600; }
+  m.lastInteraction = now;
+}
+
+// applies one event; returns its class: gentle|mash|poke|grab|release|soft|oof|dizzy|greet, or null
+export function moodEvent(m, e, now) {
+  switch (e.type) {
+    case 'stroke': {
+      interact(m, now);
+      m.strokeTimes = m.strokeTimes.filter(t => now - t < 1000);
+      m.strokeTimes.push(now);
+      if (e.speed >= T.STROKE_FAST || m.strokeTimes.length > T.MASH_RATE) {
+        m.irritation = clamp(m.irritation + 12); m.affection = clamp(m.affection + 0.5);
+        return 'mash';
+      }
+      m.affection = clamp(m.affection + 4); m.irritation = clamp(m.irritation - 2); m.lastGentle = now;
+      return 'gentle';
+    }
+    case 'poke':
+      interact(m, now);
+      m.pokes = m.pokes.filter(t => now - t < 2000);
+      m.pokes.push(now);
+      m.irritation = clamp(m.irritation + 6);
+      if (m.pokes.length >= 3) { m.irritation = clamp(m.irritation + 20); m.pokes = []; }
+      setTransient(m, 'startled', 600, now);
+      return 'poke';
+    case 'grab': interact(m, now); m.held = true; m.flying = false; return 'grab';
+    case 'release': interact(m, now); m.held = false; m.flying = true; return 'release';
+    case 'land':
+      m.flying = false;
+      if (e.speed < T.LAND_SOFT) { m.affection = clamp(m.affection + 1); return 'soft'; }
+      if (e.speed < T.LAND_HARD) { m.irritation = clamp(m.irritation + 10); setTransient(m, 'oof', 1000, now); return 'oof'; }
+      m.irritation = clamp(m.irritation + 25); setTransient(m, 'dizzy', 2500, now);
+      return 'dizzy';
+    case 'greet': m.lastInteraction = now; setTransient(m, 'greeting', 2500, now); return 'greet';
+  }
+  return null;
+}
+
+export function moodTick(m, dtSeconds) { m.irritation = clamp(m.irritation - T.IRRITATION_DECAY * dtSeconds); }
+
+// displayed mood, first match wins (spec 5.5)
+export function moodOf(m, now) {
+  if (m.transient && now < m.until) return m.transient;
+  if (m.held) return 'held';
+  if (m.flying) return 'flying';
+  const idle = now - m.lastInteraction;
+  if (idle >= T.ASLEEP_MS) return 'asleep';
+  if (idle >= T.SLEEPY_MS || now < m.groggyUntil) return 'sleepy';
+  if (m.irritation >= 50) return 'annoyed';
+  if (now - m.lastGentle <= 1500 && m.affection >= 40) return 'purring';
+  if (m.affection >= 60) return 'happy';
+  if (m.affection >= 30) return 'content';
+  return 'neutral';
+}
+
+// persisted affection halves every 48h away
+export function decayAffection(a, msAway) { return clamp(a * 0.5 ** (Math.max(0, msAway) / 172800000)); }
+
+// ---- lines
+
+export const LINES = {
+  content: ['this is fine.', 'rock solid.', 'nice weather for sitting.'],
+  happy: ['{name} is pleased.', 'good human.', 'warm hands.'],
+  purring: ['prrr', 'more of that', '{name} approves', 'yes. there.'],
+  annoyed: ['gently.', 'i am a rock, not a drum', 'personal space.', 'hm.'],
+  startled: ['!', 'hey', 'was napping'],
+  held: ['whoa', 'i can see my spot from here', "put me down. or don't."],
+  oof: ['oof', 'floor: confirmed'],
+  dizzy: ['which way is down', 'i saw bedrock', 'two of you'],
+  sleepy: ['*yawn*', 'heavy eyelids'],
+  asleep: ['zz', 'zzz'],
+  greeting: ['you came back.', "oh. it's you. good.", 'i kept your spot warm.'],
+};
+
+// random line for mood, never same as last; null if mood has no lines
+export function pickLine(mood, name, rand = Math.random, last = null) {
+  const pool = LINES[mood];
+  if (!pool) return null;
+  const fill = i => pool[i].replaceAll('{name}', name || 'rock');
+  let i = Math.floor(rand() * pool.length);
+  if (pool.length > 1 && fill(i) === last) i = (i + 1) % pool.length;
+  return fill(i);
+}
+
+export function greetingLine(msAway, name, rand = Math.random) {
+  const days = Math.floor(msAway / 86400000);
+  if (days >= 2) return `it's been ${days} days. i didn't move.`;
+  if (days === 1) return "it's been a day. i didn't move.";
+  return pickLine('greeting', name, rand);
+}
+
