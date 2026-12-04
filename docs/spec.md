@@ -1,6 +1,6 @@
 # petrock: spec
 
-Status: draft for review. Nothing is built until this is approved.
+Status: approved, not yet built.
 
 A white screen with one rock with googly eyes. You can pet it, pick it up, throw it and name it. It has feelings about
 all of that and shows them. Live at `https://petrock.cpwillis.dev`, served as Cloudflare Workers static assets from the
@@ -38,6 +38,8 @@ Non-goals (add when there is a reason)
 | Hosting | Workers static assets, not legacy Pages (Cloudflare's current path for new static sites) |
 | Tooling | `wrangler@4` + `wrangler.jsonc`. The new `cf` CLI is still beta, so not adopted |
 | Policies | Footer links to shared `https://cpwillis.dev/terms` and `/privacy`; no per-site policy pages |
+| Action row | `pet` `lift` `toss` always visible, quiet styling; doubles as onboarding |
+| Sound default | On, low volume, starts on first touch; footer toggle mutes sound and haptics |
 
 ## 3. Prior art and what we take from it
 
@@ -463,10 +465,3 @@ keyboard only; VoiceOver quick pass; storage blocked; Lighthouse run.
 8. Reduced motion removes bounce, squash, shake and orbit.
 9. CSP reports zero violations in the console; no inline code; `node test.mjs` and CI pass.
 10. Repo shows a complete GitHub community profile; no PII in any committed file.
-
-## 12. Open questions
-
-- Q2. Action row (`pet` `lift` `toss`): always visible, or revealed on first keyboard focus / after 4 s of no
-  interaction? Always visible is simplest and doubles as onboarding; revealed keeps the screen emptier. Default:
-  always visible, quiet styling.
-- Q3. Sound default on (starts on first touch) or off until toggled? Default: on, low volume.
