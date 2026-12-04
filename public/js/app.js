@@ -18,6 +18,7 @@ const ENTER = {
   annoyed: { sound: 'grumble', buzz: [30], flash: 'shake' },
   startled: { sound: 'squeak', buzz: [10], flash: 'jolt' },
   held: { sound: 'pop', buzz: [8] },
+  restless: { sound: 'grumble', buzz: [20], flash: 'wiggle' },
   dizzy: { sound: 'warble', buzz: [40, 30, 40] },
   greeting: { sound: 'chirp2', buzz: [10, 40, 10] },
 };
@@ -122,6 +123,7 @@ function eyeTarget(eye, m, t) {
   if (m === 'annoyed') return { x: eye.R * 0.7, y: -eye.R * 0.2 };
   if (m === 'sleepy') return { x: 0, y: eye.R * 0.6 };
   if (m === 'purring') return { x: 0, y: eye.R * 0.3 };
+  if (m === 'restless') return { x: 0, y: eye.R * 0.8 };
   if (pointer && body.resting && (pointer.mouse || t < pointer.until)) {
     const ex = body.x + (eye.cx - 100) * s, ey = body.y + (eye.cy - 80) * s;
     const dx = pointer.x - ex, dy = pointer.y - ey, d = Math.hypot(dx, dy) || 1;
@@ -157,7 +159,7 @@ function onEnter(m, t) {
   if (fx) { play(fx.sound); if (fx.buzz) buzz(fx.buzz); if (fx.flash) flash(fx.flash); }
   announce(`${rec.name || 'the rock'} is ${MOOD_WORDS[m]}.`);
   if (m === 'greeting') return; // greet() says its own line
-  if (TRANSIENT.has(m) || (Math.random() < 0.6 && t - lastBubble >= 4000)) say(pickLine(m, rec.name, Math.random, lastLine), t);
+  if (TRANSIENT.has(m) || m === 'restless' || (Math.random() < 0.6 && t - lastBubble >= 4000)) say(pickLine(m, rec.name, Math.random, lastLine), t);
 }
 
 function handle(ev, t) {
@@ -459,13 +461,18 @@ function showCount() {
 // ---- lifecycle
 
 let hiddenAt = 0, snores = 0;
-setInterval(() => { // 1 Hz: irritation decay, idle moods, snoring
+setInterval(() => { // 1 Hz: irritation, idle moods, snoring, nagging to be put down
   if (document.hidden) return;
   const t = performance.now();
-  moodTick(mood, 1);
-  if (refreshMood(t) === 'asleep' && ++snores % 4 === 0) {
+  moodTick(mood, 1, t);
+  const m = refreshMood(t);
+  if (m === 'asleep' && ++snores % 4 === 0) {
     play('snore');
     if (snores % 12 === 0) say(pickLine('asleep', rec.name), t);
+  }
+  if (m === 'restless' && t - lastBubble >= 5000) {
+    say(pickLine('restless', rec.name, Math.random, lastLine), t);
+    play('grumble'); buzz([20]); flash('wiggle');
   }
 }, 1000);
 document.addEventListener('visibilitychange', () => {

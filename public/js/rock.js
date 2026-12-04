@@ -8,7 +8,7 @@ export const TUNING = {
   GRAVITY: 2400, RESTITUTION: 0.35, FLOOR_FRICTION: 6, REST_V: 40, MAX_DT: 1 / 30,
   THROW_WINDOW_MS: 80, THROW_MAX: 4000, LAND_SOFT: 600, LAND_HARD: 1600,
   EYE_K: 60, EYE_C: 6, EYE_BOUNCE: 0.5, GRAVITY_EYE: 120, EYE_ACCEL: 0.1,
-  IRRITATION_DECAY: 8, SLEEPY_MS: 25000, ASLEEP_MS: 60000,
+  IRRITATION_DECAY: 8, SLEEPY_MS: 25000, ASLEEP_MS: 60000, HELD_LONG_MS: 4000, HELD_IRRITATION: 11,
 };
 const T = TUNING;
 const clamp = (v, lo = 0, hi = 100) => Math.min(hi, Math.max(lo, v));
@@ -167,14 +167,14 @@ export function pupilSettled(p, target = { x: 0, y: 0 }) {
 
 export const MOOD_WORDS = {
   neutral: 'calm', content: 'content', happy: 'happy', purring: 'purring', annoyed: 'annoyed',
-  startled: 'startled', held: 'being held', flying: 'flying', oof: 'winded', dizzy: 'dizzy',
+  startled: 'startled', held: 'being held', restless: 'asking to be put down', flying: 'flying', oof: 'winded', dizzy: 'dizzy',
   sleepy: 'sleepy', asleep: 'asleep', greeting: 'glad to see you',
 };
 
 export function createMood(now = 0, affection = 0) {
   return {
     affection: clamp(affection), irritation: 0, lastInteraction: now, lastGentle: -Infinity,
-    transient: null, until: 0, groggyUntil: 0, held: false, flying: false, strokeTimes: [], pokes: [],
+    transient: null, until: 0, groggyUntil: 0, held: false, heldSince: 0, flying: false, strokeTimes: [], pokes: [],
   };
 }
 
@@ -208,7 +208,7 @@ export function moodEvent(m, e, now) {
       if (m.pokes.length >= 3) { m.irritation = clamp(m.irritation + 20); m.pokes = []; }
       setTransient(m, 'startled', 600, now);
       return 'poke';
-    case 'grab': interact(m, now); m.held = true; m.flying = false; return 'grab';
+    case 'grab': interact(m, now); m.held = true; m.heldSince = now; m.flying = false; return 'grab';
     case 'release': interact(m, now); m.held = false; m.flying = true; return 'release';
     case 'land':
       m.flying = false;
@@ -221,12 +221,17 @@ export function moodEvent(m, e, now) {
   return null;
 }
 
-export function moodTick(m, dtSeconds) { m.irritation = clamp(m.irritation - T.IRRITATION_DECAY * dtSeconds); }
+// held too long: irritation climbs faster than it decays
+const restless = (m, now) => m.held && now - m.heldSince >= T.HELD_LONG_MS;
+export function moodTick(m, dtSeconds, now = -Infinity) {
+  if (restless(m, now)) m.irritation = clamp(m.irritation + T.HELD_IRRITATION * dtSeconds);
+  m.irritation = clamp(m.irritation - T.IRRITATION_DECAY * dtSeconds);
+}
 
 // displayed mood, first match wins (spec 5.5)
 export function moodOf(m, now) {
   if (m.transient && now < m.until) return m.transient;
-  if (m.held) return 'held';
+  if (m.held) return restless(m, now) ? 'restless' : 'held';
   if (m.flying) return 'flying';
   const idle = now - m.lastInteraction;
   if (idle >= T.ASLEEP_MS) return 'asleep';
@@ -249,7 +254,8 @@ export const LINES = {
   purring: ['prrr', 'more of that', '{name} approves', 'yes. there.'],
   annoyed: ['gently.', 'i am a rock, not a drum', 'personal space.', 'hm.'],
   startled: ['!', 'hey', 'was napping'],
-  held: ['whoa', 'i can see my spot from here', "put me down. or don't."],
+  held: ['whoa', 'i can see my spot from here', 'higher than usual'],
+  restless: ['hey. put me down.', 'i would like the ground back.', 'rocks go on the floor.', 'down. please.', 'this is not my spot.'],
   oof: ['oof', 'floor: confirmed'],
   dizzy: ['which way is down', 'i saw bedrock', 'two of you'],
   sleepy: ['*yawn*', 'heavy eyelids'],

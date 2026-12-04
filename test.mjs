@@ -221,6 +221,22 @@ function zigzag(a, b, legs, stepPx) {
   }
   {
     const m = createMood(0);
+    moodEvent(m, { type: 'grab' }, 0);
+    assert.equal(moodOf(m, 3999), 'held');
+    assert.equal(moodOf(m, 4000), 'restless', 'held too long asks to be put down');
+    moodTick(m, 1, 2000);
+    assert.equal(m.irritation, 0, 'no extra irritation before the threshold');
+    for (let t = 5000; t <= 21000; t += 1000) moodTick(m, 1, t);
+    assert.ok(m.irritation >= 50, 'a long hold builds irritation');
+    moodEvent(m, { type: 'release' }, 21500);
+    moodEvent(m, { type: 'land', speed: 100 }, 22000);
+    assert.equal(moodOf(m, 22100), 'annoyed', 'and it is still annoyed once down');
+    const before = m.irritation;
+    moodTick(m, 1, 23000);
+    assert.equal(m.irritation, before - 8, 'on the floor it only decays');
+  }
+  {
+    const m = createMood(0);
     moodEvent(m, { type: 'greet' }, 0);
     assert.equal(moodOf(m, 100), 'greeting');
     assert.equal(decayAffection(80, 48 * 3600e3), 40);

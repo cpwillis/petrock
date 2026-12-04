@@ -83,6 +83,7 @@ button:hover, .footer a:hover { text-decoration: underline; }
 .rock[data-mood=purring] { --lid: .15; --squint: .8; }
 .rock[data-mood=greeting] { --squint: .5; }
 .rock[data-mood=annoyed] { --lid: .45; }
+.rock[data-mood=restless] { --lid: .3; --squint: .2; }
 .rock[data-mood=dizzy] { --lid: .35; }
 .rock[data-mood=sleepy] { --lid: .55; }
 /* closed: upper lid edge meets the lower lid just below centre */
