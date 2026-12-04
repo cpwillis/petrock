@@ -491,8 +491,8 @@ Deploy flow:
 
 ## 9. Performance and compatibility
 
-- Budget: HTML + CSS + JS under 20 KB gzipped (60 KB raw; the prototype is 14.7 KB / 44 KB), zero web fonts
-  (`system-ui`), zero third-party requests except the beacon (deferred).
+- Budget: HTML + CSS + JS under 24 KB gzipped (64 KB raw), zero web fonts (`system-ui`), zero third-party requests
+  except the beacon (deferred).
 - Lighthouse mobile: Performance at least 95; Accessibility, Best Practices, SEO 100.
 - No layout shift: rock SVG has fixed `viewBox` and sized container, so drawing the rock after JS shifts nothing.
 - Rock generation is about 0.25 ms. Stone raster is cached by the browser; measured p95 frame 18.5 ms during a toss
