@@ -515,6 +515,7 @@ setInterval(() => { // 1 Hz: irritation, idle moods, snoring, nagging to be put 
 document.addEventListener('visibilitychange', () => {
   const t = performance.now();
   if (document.hidden) { hiddenAt = t; saveNow(); return; }
+  if (hiddenAt) moodTick(mood, (t - hiddenAt) / 1000, t); // irritation decays while hidden
   if (hiddenAt && t - hiddenAt >= 5 * 60e3) greet(t - hiddenAt, t);
   kick();
 });
