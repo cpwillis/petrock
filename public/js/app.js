@@ -180,7 +180,7 @@ function handle(ev, t) {
       rockEl.classList.remove('held');
       const vx = reduced ? 0 : ev.vx, vy = reduced ? 0 : ev.vy;
       release(body, vx, vy);
-      rec.longestHold = Math.max(rec.longestHold, Math.round(t - mood.heldSince));
+      if (mood.held) rec.longestHold = Math.max(rec.longestHold, Math.round(t - mood.heldSince)); // rest toss: no hold
       moodEvent(mood, ev, t);
       const speed = Math.hypot(vx, vy) / s;
       if (speed > 800) { play('whoosh', Math.min(1, speed / T.THROW_MAX)); rec.throws++; }
