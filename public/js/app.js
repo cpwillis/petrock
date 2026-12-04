@@ -433,7 +433,7 @@ function liftUp() {
   if (body.held) return;
   handle({ type: 'grab' }, performance.now());
   kbHeld = true;
-  liftTo = { x: body.x, y: Math.max(bounds.minY, H * 0.4) };
+  liftTo = { x: body.x, y: Math.max(bounds.minY, Math.min(H * 0.4, bounds.maxY - h / 2)) }; // rise above raised floor
   liftBtn.textContent = 'drop';
 }
 function drop() {
@@ -537,6 +537,7 @@ addEventListener('storage', e => { // another tab saved or forgot: adopt it so t
 });
 function relayout() {
   layout();
+  if (liftTo) liftTo.y = Math.max(bounds.minY, Math.min(liftTo.y, bounds.maxY - h / 2));
   if (body.resting) body.y = bounds.maxY;
   body.x = clamp(body.x, bounds.minX, bounds.maxX);
   body.y = clamp(body.y, bounds.minY, bounds.maxY);

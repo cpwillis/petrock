@@ -152,9 +152,9 @@ Non-drag alternatives (WCAG 2.5.7 and keyboard), in the action row:
 
 - `poke`: the same as a tap on the rock.
 - `pet`: one gentle stroke animation and its reaction per activation.
-- `lift`: rock rises to 40% height in the held state; label becomes `drop`. While held this way, clicking or
-  tapping anywhere on the stage drops it at that x (G219 click-to-place); arrow keys move it by 5% of stage width;
-  `drop` or Escape lets it fall.
+- `lift`: rock rises to 40% height, or half its height above a raised floor, in the held state; label becomes
+  `drop`. While held this way, clicking or tapping anywhere on the stage drops it at that x (G219 click-to-place);
+  arrow keys move it by 5% of stage width; `drop` or Escape lets it fall.
 - `toss`: throws the rock in a random up-and-sideways direction at medium speed.
 
 ### 5.4 Pupils
