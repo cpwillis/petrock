@@ -133,7 +133,7 @@ on the rock only, so the rest of the page still pinch-zooms.
 |---|---|---|
 | Poke | Press on rock, release | Release within `TAP_MS` and moved less than `TAP_PX` |
 | Lift | Press on rock, then drag or hold | Travel over `LIFT_PX` in any direction that is not mostly sideways, or held still for `HOLD_MS` |
-| Pet (touch/pen, or mouse with button) | Press on rock, rub sideways | Horizontal travel over `PET_PX` with `abs(dx) > PET_RATIO * abs(dy)` first. Rock stays on the floor |
+| Pet (touch/pen, or mouse with button) | Press on rock, rub sideways | Horizontal travel over `PET_PX` with `abs(dx) > PET_RATIO * abs(dy)` first, or a full stroke before that. Rock stays on the floor |
 | Pet (mouse hover) | Rub over rock, no button | Counted the same way, from hover `pointermove` while over the rock |
 | Drop / throw | Release while lifted | Velocity from the last `THROW_WINDOW_MS` of samples, capped at `THROW_MAX` |
 

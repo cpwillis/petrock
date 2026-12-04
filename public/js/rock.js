@@ -44,7 +44,7 @@ export class Strokes {
 export class Gesture {
   constructor(s = 1) { this.s = s; this.mode = 'idle'; this.strokes = new Strokes(s); this.samples = []; }
   down(x, y, t) {
-    this.mode = 'pending'; this.x0 = x; this.y0 = y; this.t0 = t;
+    this.mode = 'pending'; this.x0 = x; this.y0 = y; this.t0 = t; this.rest = { x, y, t };
     this.samples = [{ x, y, t }]; this.strokes.reset(); this.strokes.push(x, t);
     return [];
   }
@@ -54,7 +54,11 @@ export class Gesture {
     if (this.samples.length > 32) this.samples.shift();
     if (this.mode === 'pending') {
       const dx = x - this.x0, dy = y - this.y0, sideways = Math.abs(dx) > T.PET_RATIO * Math.abs(dy);
-      this.strokes.push(x, t);
+      // a full stroke before PET_PX is a small rub, not a hold
+      const e = this.strokes.push(x, t);
+      if (e) { this.mode = 'pet'; return [e]; }
+      // rest point: where press last settled; drift under TAP_PX keeps it
+      if (Math.hypot(x - this.rest.x, y - this.rest.y) >= T.TAP_PX * this.s) this.rest = { x, y, t };
       // mostly sideways = petting; any other travel past LIFT_PX picks it up
       if (sideways && Math.abs(dx) >= T.PET_PX * this.s) this.mode = 'pet';
       else if (!sideways && Math.hypot(dx, dy) >= T.LIFT_PX * this.s) { this.mode = 'lift'; return [{ type: 'grab' }]; }
@@ -63,11 +67,9 @@ export class Gesture {
     if (this.mode === 'pet') { const e = this.strokes.push(x, t); return e ? [e] : []; }
     return [];
   }
-  // call every frame: still press held HOLD_MS lifts
+  // call every frame: press held still at its rest point for HOLD_MS lifts
   tick(t) {
-    if (this.mode !== 'pending' || t - this.t0 < T.HOLD_MS) return [];
-    const last = this.samples[this.samples.length - 1];
-    if (Math.hypot(last.x - this.x0, last.y - this.y0) >= T.TAP_PX * this.s) return [];
+    if (this.mode !== 'pending' || t - this.rest.t < T.HOLD_MS) return [];
     this.mode = 'lift';
     return [{ type: 'grab' }];
   }

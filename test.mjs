@@ -59,6 +59,13 @@ function zigzag(a, b, legs, stepPx) {
     const g3 = new Gesture(1);
     drive(g3, [[100, 100], [117, 102]]);
     assert.equal(g3.mode, 'pending', 'short sideways move waits for PET_PX');
+    const g4 = new Gesture(1);
+    g4.down(100, 100, 0);
+    g4.move(110, 100, 30);
+    assert.deepEqual([types(g4.tick(200)), types(g4.tick(290))], [[], ['grab']], 'offset hold lifts');
+    const g5 = new Gesture(1);
+    const { out } = drive(g5, [[100, 100], ...zigzag(85, 115, 6, 10)]);
+    assert.ok(out.length && out.every(e => e.type === 'stroke'), 'small centred rub pets, not lifts');
   }
   {
     const g = new Gesture(2);
