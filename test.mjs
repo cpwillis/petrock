@@ -294,6 +294,7 @@ function zigzag(a, b, legs, stepPx) {
   const { sanitizeName } = R;
   assert.equal(sanitizeName(' Peb\u202Eble\u0000   Rock '), 'Pebble Rock', 'controls and bidi stripped');
   assert.equal(sanitizeName('e\u0301'), 'é', 'NFC');
+  assert.equal(sanitizeName('\u{1F937}\u200D\u2640\uFE0F'), '\u{1F937}\u200D\u2640\uFE0F', 'ZWJ emoji kept');
   assert.equal(Array.from(sanitizeName('\u{1FAA8}'.repeat(30))).length, 24, 'emoji count as one');
   assert.equal(sanitizeName('a'.repeat(25)), 'a'.repeat(24));
   assert.equal(sanitizeName('   '), null);

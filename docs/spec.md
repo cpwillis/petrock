@@ -249,8 +249,8 @@ Every haptic has a visual twin (shake, jolt, wiggle or blink), so iOS loses noth
   "it seems to like you. name it?" `[input] [save] [not now]`. Not a modal, does not block the rock.
 - `not now` stops automatic prompting for good. `rename` in the footer opens it any time.
 - Input: `maxlength=24`, `autocomplete=off`, `enterkeyhint=done`, `spellcheck=false`, visible `<label>`.
-- Sanitise: NFC normalise, strip `\p{C}` (control and format characters, including bidi overrides), collapse
-  whitespace, trim, keep the first 24 code points. Empty means no name.
+- Sanitise: NFC normalise, strip `\p{C}` except ZWJ/ZWNJ (control and format characters, including bidi
+  overrides), collapse whitespace, trim, keep the first 24 code points. Empty means no name.
 - On save: greeting bubble "{name}. i like it.", `document.title` becomes `{name} · petrock`, rock `aria-label`
   uses the name, and the stats panel title becomes `{name}, {stone label}`.
 - The name never leaves the device and is never put in a URL.

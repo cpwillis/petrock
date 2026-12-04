@@ -287,10 +287,10 @@ export function greetingLine(msAway, name, rand = Math.random) {
 
 // ---- name and storage record
 
-// NFC, strip control/format chars (incl. bidi overrides), collapse whitespace, max 24 code points; blank = null
+// NFC, strip control/format chars (incl. bidi) bar ZWJ/ZWNJ, collapse whitespace, max 24 code points; blank = null
 export function sanitizeName(raw) {
   if (typeof raw !== 'string') return null;
-  const s = raw.normalize('NFC').replace(/\p{C}/gu, '').replace(/\s+/gu, ' ').trim();
+  const s = raw.normalize('NFC').replace(/(?![\u200C\u200D])\p{C}/gu, '').replace(/\s+/gu, ' ').trim();
   return Array.from(s).slice(0, 24).join('').trim() || null;
 }
 
