@@ -275,7 +275,7 @@ function pleased() {
   if (!rockEl.classList.contains('pleased')) announce(`${rec.name || 'the rock'} likes that.`);
   rockEl.classList.add('pleased');
   clearTimeout(pleasedTimer);
-  pleasedTimer = setTimeout(() => rockEl.classList.remove('pleased'), 600);
+  pleasedTimer = setTimeout(() => rockEl.classList.remove('pleased'), 1500); // matches purring's wait for next stroke
 }
 
 function blinkLater() {

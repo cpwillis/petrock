@@ -231,7 +231,7 @@ Expression table:
 
 Every haptic has a visual twin (shake, jolt, wiggle or blink), so iOS loses nothing important.
 
-Gentle strokes squint the eyes while they keep coming (until 0.6 s after the last) unless the mood has its own squint or
+Gentle strokes squint the eyes while they keep coming (until 1.5 s after the last) unless the mood has its own squint or
 is `startled`. A lid change, not motion, so it shows under reduced motion and on the `pet` button too.
 
 ### 5.6 Speech bubbles
