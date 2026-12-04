@@ -1,12 +1,7 @@
 # petrock
 
-A rock with googly eyes on a white screen. Pet it, pick it up, throw it, name it. It has feelings about all of that.
-No accounts, no backend, everything runs in the browser and remembers you in `localStorage`.
-
-Live at <https://petrock.cpwillis.dev>.
-
-Hobby project: no support, no warranty, no guarantee of service.
-[Terms](https://cpwillis.dev/terms) · [Privacy](https://cpwillis.dev/privacy)
+A rock with googly eyes. Pet it, pick it up, throw it, name it. It has feelings about all of that.
+No accounts, no backend: it runs in the browser and remembers you in `localStorage`.
 
 ## Playing
 
@@ -46,7 +41,3 @@ Calibration knobs live in `TUNING` at the top of `public/js/rock.js`.
 Cloudflare Workers static assets, configured in [`wrangler.jsonc`](wrangler.jsonc). Push to `main` and Workers Builds
 runs `npx wrangler@4 deploy` (deploy command set in the Cloudflare dashboard, not in this repo). No build command.
 Running `npx wrangler@4 deploy` locally against your own login does the same.
-
-## Licence
-
-[MIT](LICENSE)

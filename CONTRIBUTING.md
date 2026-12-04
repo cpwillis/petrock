@@ -1,7 +1,6 @@
 # Contributing
 
-PRs and [issues](https://github.com/cpwillis/petrock/issues) are welcome, but there is no commitment to review,
-respond, merge, or do it in any timeframe. See the [README](README.md) for the no-support position.
+Hobby project, no support: PRs and issues welcome, but no commitment to review, respond or merge, on any timeframe.
 
 Fork, branch, change, run `node test.mjs`, open a PR saying what and why.
 
