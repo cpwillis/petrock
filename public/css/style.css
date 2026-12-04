@@ -55,6 +55,7 @@ body {
 }
 
 .nojs { position: absolute; left: 0; right: 0; top: 20vh; margin: 0; text-align: center; color: var(--muted); }
+@media (scripting: none) { .stage .rock, .shadow { display: none; } }
 
 /* controls below the floor */
 .controls {
