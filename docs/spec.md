@@ -242,7 +242,7 @@ Every haptic has a visual twin (shake, jolt, wiggle or blink), so iOS loses noth
   - dizzy: "which way is down" / "i saw bedrock"
   - asleep: "zz" / "zzz"
   - greeting: "you came back." / "it's been 3 days. i didn't move."
-- Rendered with `textContent` only. The same text goes to the live region (5.9).
+- Rendered with `textContent` only. The same text goes to the live region (5.10).
 
 ### 5.7 Naming
 
