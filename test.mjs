@@ -69,6 +69,15 @@ function zigzag(a, b, legs, stepPx) {
     const g5 = new Gesture(1);
     const { out } = drive(g5, [[100, 100], ...zigzag(85, 115, 6, 10)]);
     assert.ok(out.length && out.every(e => e.type === 'stroke'), 'small centred rub pets, not lifts');
+    const g6 = new Gesture(1); // ±12px at 1 Hz: slow at each turn, never PET_PX from the press
+    const { out: o6 } = drive(g6, Array.from({ length: 80 }, (_, i) => [100 + 12 * Math.sin(i * 0.1), 100]));
+    assert.ok(!o6.some(e => e.type === 'grab') && g6.mode === 'pet', 'slow small rub pets, not lifts');
+    const g7 = new Gesture(1);
+    const jitter = Array.from({ length: 40 }, (_, i) => [110 + (i % 2 ? 2 : -2), 100]);
+    assert.ok(types(drive(g7, [[100, 100], [110, 100], ...jitter]).out).includes('grab'), 'drift then jitter lifts');
+    const g8 = new Gesture(1);
+    const hook = [[100, 100], [108, 97], [104, 90], [100, 86], [99, 80]];
+    assert.deepEqual(types(drive(g8, hook).out), ['grab'], 'hooked upward drag lifts');
   }
   {
     const g = new Gesture(2);

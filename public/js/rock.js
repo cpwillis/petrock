@@ -46,7 +46,8 @@ export class Strokes {
 export class Gesture {
   constructor(s = 1) { this.s = s; this.mode = 'idle'; this.strokes = new Strokes(s); this.samples = []; }
   down(x, y, t) {
-    this.mode = 'pending'; this.x0 = x; this.y0 = y; this.t0 = t; this.rest = { x, y, t };
+    this.mode = 'pending'; this.x0 = x; this.y0 = y; this.t0 = t;
+    this.rest = { x, y, t }; this.hold = t; this.xlo = this.xhi = x;
     this.samples = [{ x, y, t }]; this.strokes.reset(); this.strokes.push(x, t);
     return [];
   }
@@ -56,22 +57,31 @@ export class Gesture {
     if (this.samples.length > 32) this.samples.shift();
     if (this.mode === 'pending') {
       const dx = x - this.x0, dy = y - this.y0, sideways = Math.abs(dx) > T.PET_RATIO * Math.abs(dy);
+      const tap = T.TAP_PX * this.s;
       // a full stroke before PET_PX is a small rub, not a hold
       const e = this.strokes.push(x, t);
       if (e) { this.mode = 'pet'; return [e]; }
-      // rest point: where press last settled; drift under TAP_PX keeps it
-      if (Math.hypot(x - this.rest.x, y - this.rest.y) >= T.TAP_PX * this.s) this.rest = { x, y, t };
+      // rest point: where press last settled; drift under TAP_PX keeps it, and the hold clock starts there
+      // a new sideways extreme past the jitter zone holds the clock back (up to HOLD_MS) so a slow rub's turn has time
+      if (Math.hypot(x - this.rest.x, y - this.rest.y) >= tap) { this.rest = { x, y, t }; this.hold = t; }
+      if ((x > this.xhi || x < this.xlo) && Math.abs(dx) >= T.REVERSE_PX * this.s) {
+        this.hold = Math.min(t, this.rest.t + T.HOLD_MS);
+      }
+      this.xhi = Math.max(this.xhi, x); this.xlo = Math.min(this.xlo, x);
+      // TAP_PX out sideways and TAP_PX back is a rub, however small: a hold does not double back
+      const rub = (out, back) => out >= tap && back >= tap && out > T.PET_RATIO * Math.abs(dy);
       // mostly sideways = petting; any other travel past LIFT_PX picks it up
       if (sideways && Math.abs(dx) >= T.PET_PX * this.s) this.mode = 'pet';
       else if (!sideways && Math.hypot(dx, dy) >= T.LIFT_PX * this.s) { this.mode = 'lift'; return [{ type: 'grab' }]; }
+      else if (rub(this.xhi - this.x0, this.xhi - x) || rub(this.x0 - this.xlo, x - this.xlo)) this.mode = 'pet';
       return [];
     }
     if (this.mode === 'pet') { const e = this.strokes.push(x, t); return e ? [e] : []; }
     return [];
   }
-  // call every frame: press held still at its rest point for HOLD_MS lifts
+  // call every frame: press held still at its rest point for HOLD_MS (from hold clock) lifts
   tick(t) {
-    if (this.mode !== 'pending' || t - this.rest.t < T.HOLD_MS) return [];
+    if (this.mode !== 'pending' || t - this.hold < T.HOLD_MS) return [];
     this.mode = 'lift';
     return [{ type: 'grab' }];
   }
