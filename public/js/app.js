@@ -350,6 +350,7 @@ let lastBuzz = 0;
 function buzz(pattern) {
   const t = performance.now();
   if (rec.muted || !('vibrate' in navigator) || t - lastBuzz < 150) return;
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; // blocked before any gesture
   lastBuzz = t;
   navigator.vibrate(pattern);
 }
