@@ -146,7 +146,9 @@ function render(vx = 0, dt = 0) {
 
 // ---- mood -> expression and effects
 
+let moodT = 0; // rAF stamps can trail performance.now(): keep mood time monotonic so a crossing fires once
 function refreshMood(t) {
+  t = moodT = Math.max(t, moodT);
   const m = moodOf(mood, t);
   if (m !== shown) { shown = m; rockEl.dataset.mood = m; label(); onEnter(m, t); kick(); } // new pupil target
   return m;
