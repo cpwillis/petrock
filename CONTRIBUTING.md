@@ -12,6 +12,7 @@ Constraints, in rough order of how likely you are to trip on them:
   `element.style` from JS is fine.
 - Logic goes in `public/js/rock.js` (pure, no DOM, tested); DOM and side effects go in `public/js/app.js`.
 - Feel constants go in `TUNING`, nowhere else.
-- User or stored text uses `textContent`, never `innerHTML`.
+- User or stored text uses `textContent`, never `innerHTML`. The one `innerHTML` is the rock markup, built from
+  constants and numbers derived from the validated integer seed; `innerHTML` with user or stored text is a security bug.
 - Respect `prefers-reduced-motion`, keep the keyboard and button path working, no horizontal overflow at 375px.
 - Original art and copy only. Do not use the Pet Rock brand, packaging or manual.
