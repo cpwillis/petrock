@@ -206,7 +206,8 @@ function handle(ev, t) {
       if (kind === 'gentle') {
         gentleCount++;
         if (gentleCount >= 5 && !rec.name && !rec.namePrompted && form.hidden) openName(false);
-        if (moodOf(mood, t) === 'purring') { play('purr'); buzz([6, 60]); }
+        const m = moodOf(mood, t);
+        if (m === 'purring') { play('purr'); buzz([6, 60]); } else if (m !== 'startled') pleased();
       }
       break;
     }
@@ -266,6 +267,15 @@ function flash(cls) {
   void rockEl.offsetWidth; // restart the animation
   rockEl.classList.add(cls);
   setTimeout(() => rockEl.classList.remove(cls), 400);
+}
+
+// eyes squint while gentle strokes keep coming: lid change, so it shows under reduced motion too
+let pleasedTimer = 0;
+function pleased() {
+  if (!rockEl.classList.contains('pleased')) announce(`${rec.name || 'the rock'} likes that.`);
+  rockEl.classList.add('pleased');
+  clearTimeout(pleasedTimer);
+  pleasedTimer = setTimeout(() => rockEl.classList.remove('pleased'), 600);
 }
 
 function blinkLater() {

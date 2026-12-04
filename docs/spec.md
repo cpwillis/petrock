@@ -226,6 +226,9 @@ Expression table:
 
 Every haptic has a visual twin (shake, jolt, wiggle or blink), so iOS loses nothing important.
 
+Gentle strokes squint the eyes while they keep coming (until 0.6 s after the last) unless the mood has its own squint or
+is `startled`. A lid change, not motion, so it shows under reduced motion and on the `pet` button too.
+
 ### 5.6 Speech bubbles
 
 - One bubble at a time, above the rock, follows it, 2.5 s, fades. Lowercase, deadpan, short.
@@ -299,7 +302,8 @@ One `localStorage` key, `petrock`, JSON:
   (`autofocus`), Esc and outside clicks close, focus returns to the opener. Links that open a new tab say so to
   screen readers ("(opens in new tab)", G201).
 - Visually hidden `<p aria-live="polite" aria-atomic="true">` receives bubble text and mood changes
-  ("{name} is purring."), throttled to one per 2 s, deduped.
+  ("{name} is purring."), plus "{name} likes that." when a run of gentle strokes starts. Throttled to one per 2 s,
+  deduped; messages queued together are joined as sentences.
 - Targets at least 24×24 CSS px (SC 2.5.8). No information by colour alone. Text resizes to 200% without loss.
 - Single-pointer non-drag alternatives for every drag (5.3). No time limits. Nothing flashes more than 3 per second.
 
