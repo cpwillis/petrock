@@ -405,7 +405,7 @@ All in one exported `TUNING` object in `rock.js`, so on-device calibration is on
 
 | Name | Value | Name | Value |
 |---|---|---|---|
-| `TAP_MS` | 200 | `GRAVITY` | 2400 px/s² |
+| `TAP_MS` | 250 | `GRAVITY` | 2400 px/s² |
 | `TAP_PX` | 8 | `RESTITUTION` | 0.35 |
 | `LIFT_PX` | 16 | `FLOOR_FRICTION` | 6 /s |
 | `HOLD_MS` | 250 | `THROW_WINDOW_MS` | 80 |

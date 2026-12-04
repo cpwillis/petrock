@@ -37,6 +37,9 @@ function zigzag(a, b, legs, stepPx) {
     const g = new Gesture(1);
     g.down(100, 100, 0);
     assert.deepEqual(types(g.up(101, 100, 400)), [], 'slow release is not a poke');
+    const g2 = new Gesture(1);
+    g2.down(100, 100, 0);
+    assert.deepEqual(types(g2.up(101, 100, TUNING.HOLD_MS)), ['poke'], 'no dead zone before a hold lifts');
   }
   {
     const g = new Gesture(1);
