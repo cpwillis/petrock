@@ -47,7 +47,8 @@ export class Gesture {
   constructor(s = 1) { this.s = s; this.mode = 'idle'; this.strokes = new Strokes(s); this.samples = []; }
   down(x, y, t) {
     this.mode = 'pending'; this.x0 = x; this.y0 = y; this.t0 = t;
-    this.rest = { x, y, t }; this.hold = t; this.xlo = this.xhi = x;
+    this.rest = { x, y, t }; this.hold = t; this.rubbed = false;
+    this.leg = { dir: 0, x, y, ext: x, ey: y }; // sideways leg in progress: start, direction, farthest point
     this.samples = [{ x, y, t }]; this.strokes.reset(); this.strokes.push(x, t);
     return [];
   }
@@ -62,35 +63,46 @@ export class Gesture {
       const e = this.strokes.push(x, t);
       if (e) { this.mode = 'pet'; return [e]; }
       // rest point: where press last settled; drift under TAP_PX keeps it, and the hold clock starts there
-      // a new sideways extreme past the jitter zone holds the clock back (up to HOLD_MS) so a slow rub's turn has time
       if (Math.hypot(x - this.rest.x, y - this.rest.y) >= tap) { this.rest = { x, y, t }; this.hold = t; }
-      if ((x > this.xhi || x < this.xlo) && Math.abs(dx) >= T.REVERSE_PX * this.s) {
-        this.hold = Math.min(t, this.rest.t + T.HOLD_MS);
-      }
-      this.xhi = Math.max(this.xhi, x); this.xlo = Math.min(this.xlo, x);
-      // TAP_PX out sideways and TAP_PX back is a rub, however small: a hold does not double back
-      const rub = (out, back) => out >= tap && back >= tap && out > T.PET_RATIO * Math.abs(dy);
+      this.#leg(x, y, t, tap);
       // mostly sideways = petting; any other travel past LIFT_PX picks it up
       if (sideways && Math.abs(dx) >= T.PET_PX * this.s) this.mode = 'pet';
       else if (!sideways && Math.hypot(dx, dy) >= T.LIFT_PX * this.s) { this.mode = 'lift'; return [{ type: 'grab' }]; }
-      else if (rub(this.xhi - this.x0, this.xhi - x) || rub(this.x0 - this.xlo, x - this.xlo)) this.mode = 'pet';
       return [];
     }
     if (this.mode === 'pet') { const e = this.strokes.push(x, t); return e ? [e] : []; }
     return [];
   }
-  // call every frame: press held still at its rest point for HOLD_MS (from hold clock) lifts
+  // sideways legs turn at TAP_PX of backtrack, so jitter never turns one
+  // a mostly sideways leg >= TAP_PX that turns is a rub (a hold does not double back): press then lifts only by drag
+  // pushing a leg further holds the hold clock back (up to HOLD_MS past rest point) so a slow turn has time to show
+  #leg(x, y, t, tap) {
+    const L = this.leg;
+    if (!L.dir) {
+      if (Math.abs(x - L.x) >= T.REVERSE_PX * this.s) Object.assign(L, { dir: Math.sign(x - L.x), ext: x, ey: y });
+    } else if ((x - L.ext) * L.dir > 0) {
+      L.ext = x; L.ey = y; this.hold = Math.max(this.hold, Math.min(t, this.rest.t + T.HOLD_MS));
+    } else if ((L.ext - x) * L.dir >= tap) {
+      const len = Math.abs(L.ext - L.x);
+      if (len >= tap && len > T.PET_RATIO * Math.abs(L.ey - L.y)) this.rubbed = true;
+      this.leg = { dir: -L.dir, x: L.ext, y: L.ey, ext: x, ey: y };
+      this.rest = { x, y, t }; this.hold = t;
+    }
+  }
+  // call every frame: press held still at its rest point for HOLD_MS (from hold clock) lifts, unless it rubbed
   tick(t) {
-    if (this.mode !== 'pending' || t - this.hold < T.HOLD_MS) return [];
+    if (this.mode !== 'pending' || this.rubbed || t - this.hold < T.HOLD_MS) return [];
     this.mode = 'lift';
     return [{ type: 'grab' }];
   }
   up(x, y, t) {
-    const mode = this.mode;
+    let mode = this.mode;
     this.mode = 'idle';
     if (mode === 'pending') {
       const quick = t - this.t0 <= T.TAP_MS, still = Math.hypot(x - this.x0, y - this.y0) < T.TAP_PX * this.s;
-      return quick && still ? [{ type: 'poke' }] : [];
+      if (quick && still) return [{ type: 'poke' }];
+      if (!this.rubbed) return [];
+      mode = 'pet'; // a small rub's last leg can still be a stroke
     }
     if (mode === 'pet') { this.strokes.push(x, t); const e = this.strokes.end(); return e ? [e] : []; }
     if (mode === 'lift') { this.samples.push({ x, y, t }); return [{ type: 'release', ...this.#velocity(t) }]; }

@@ -69,9 +69,24 @@ function zigzag(a, b, legs, stepPx) {
     const g5 = new Gesture(1);
     const { out } = drive(g5, [[100, 100], ...zigzag(85, 115, 6, 10)]);
     assert.ok(out.length && out.every(e => e.type === 'stroke'), 'small centred rub pets, not lifts');
-    const g6 = new Gesture(1); // ±12px at 1 Hz: slow at each turn, never PET_PX from the press
-    const { out: o6 } = drive(g6, Array.from({ length: 80 }, (_, i) => [100 + 12 * Math.sin(i * 0.1), 100]));
-    assert.ok(!o6.some(e => e.type === 'grab') && g6.mode === 'pet', 'slow small rub pets, not lifts');
+    // sine rub about the press point: amplitude a, period ms, n samples 16 ms apart
+    const sine = (a, ms, n = 80) =>
+      Array.from({ length: n }, (_, i) => [100 + a * Math.sin(i * 16 / ms * 2 * Math.PI), 100]);
+    const g6 = new Gesture(1); // slow at each turn, never PET_PX from the press
+    const d6 = drive(g6, sine(12, 1000));
+    assert.ok(!types(d6.out).includes('grab') && !g6.tick(d6.t + 1000).length, 'slow small rub does not lift');
+    const g6b = new Gesture(1); // centred: no turn is TAP_PX from the press, legs are twice that
+    const d6b = drive(g6b, sine(7, 333));
+    assert.ok(!types(d6b.out).includes('grab') && !g6b.tick(d6b.t + 1000).length, 'centred small rub does not lift');
+    const g6c = new Gesture(1);
+    drive(g6c, [[100, 100], ...sine(12, 1000, 40), [100, 90], [100, 80]]);
+    assert.equal(g6c.mode, 'lift', 'a rub can still be dragged up');
+    const g6d = new Gesture(1);
+    g6d.down(100, 100, 0); g6d.move(109, 100, 60); g6d.move(100, 100, 120);
+    assert.deepEqual(types(g6d.up(100, 100, 180)), ['poke'], 'quick tap with a sideways roll pokes');
+    const g6e = new Gesture(1); // diagonal out and back is not a rub: a hold still lifts
+    const d6e = drive(g6e, [[100, 100], [104, 96], [109, 91], [104, 96], [100, 100], [100, 100]]);
+    assert.deepEqual(types([...d6e.out, ...g6e.tick(d6e.t + 300)]), ['grab'], 'diagonal wobble then hold lifts');
     const g7 = new Gesture(1);
     const jitter = Array.from({ length: 40 }, (_, i) => [110 + (i % 2 ? 2 : -2), 100]);
     assert.ok(types(drive(g7, [[100, 100], [110, 100], ...jitter]).out).includes('grab'), 'drift then jitter lifts');
