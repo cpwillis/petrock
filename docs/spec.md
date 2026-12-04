@@ -95,7 +95,8 @@ Constraints the research surfaced
 - Two googly eyes, slightly different sizes (left about 10% bigger) for charm. White sclera, 2px dark ring,
   black pupil about 45% of sclera diameter.
 - Expression parts, all SVG groups toggled by a `data-mood` attribute on the root plus CSS transitions:
-  - Upper eyelids: grey shapes clipped to each sclera, `translateY` from open to half to closed.
+  - Upper eyelids: grey shapes clipped to each sclera with a dark lid edge, `translateY` from open to half.
+    Closed = upper lid edge meets the raised lower lid just below centre (asleep, oof, blink).
   - Lower lids: for the happy squint (arc pushes up from below).
   - Brows: two short rounded strokes above the eyes; rotate and translate per mood; hidden at neutral.
   - Cheeks: two pink ovals, opacity 0 by default, fade in for happy/purring.
@@ -110,13 +111,14 @@ on the rock only, so the rest of the page still pinch-zooms.
 | Verb | Input | Rule |
 |---|---|---|
 | Poke | Press on rock, release | Release within `TAP_MS` and moved less than `TAP_PX` |
-| Lift | Press on rock, then lift | Upward travel over `LIFT_PX` before horizontal travel over `PET_PX`, or held still for `HOLD_MS` |
+| Lift | Press on rock, then drag or hold | Travel over `LIFT_PX` in any direction that is not mostly sideways, or held still for `HOLD_MS` |
 | Pet (touch/pen, or mouse with button) | Press on rock, rub sideways | Horizontal travel over `PET_PX` with `abs(dx) > PET_RATIO * abs(dy)` first. Rock stays on the floor |
 | Pet (mouse hover) | Rub over rock, no button | Counted the same way, from hover `pointermove` while over the rock |
 | Drop / throw | Release while lifted | Velocity from the last `THROW_WINDOW_MS` of samples, capped at `THROW_MAX` |
 
-A stroke is a run of horizontal movement between two direction reversals, at least `STROKE_MIN_PX` long. Speed is length
-over duration. Gentle: under `STROKE_FAST`. Fast strokes, or over `MASH_RATE` strokes per second, count as mashing.
+A stroke is a run of horizontal movement between two direction reversals (a reversal needs `REVERSE_PX` of backtrack, so
+jitter is ignored), at least `STROKE_MIN_PX` long. Speed is length over duration. Gentle: under `STROKE_FAST`. Fast
+strokes, or over `MASH_RATE` strokes per second, count as mashing.
 
 While lifted: rock scales to 1.05, tilts up to ±15° from horizontal velocity, eyes go wide, pupils swing against
 acceleration. On release it falls under gravity, bounces off walls, ceiling and floor with restitution, slides with
@@ -159,7 +161,7 @@ Two scalars plus timers, all in a pure module.
 
 | Event | Effect |
 |---|---|
-| Gentle stroke | `affection += 3`, `irritation -= 2`, pets += 1 |
+| Gentle stroke | `affection += 4`, `irritation -= 2`, pets += 1 |
 | Fast stroke or mashing | `irritation += 12`, `affection += 0.5`, pets += 1 |
 | Poke | `irritation += 6`, transient `startled` 0.6 s. Three pokes in 2 s: `irritation += 20` |
 | Soft landing | `affection += 1` |
@@ -356,9 +358,13 @@ All in one exported `TUNING` object in `rock.js`, so on-device calibration is on
 | `STROKE_MIN_PX` | 24 | `LAND_HARD` | 1600 px/s |
 | `STROKE_FAST` | 900 px/s | `EYE_K` / `EYE_C` | 60 / 6 |
 | `MASH_RATE` | 5 /s | `EYE_BOUNCE` | 0.5 |
-| `IRRITATION_DECAY` | 8 /s | `GRAVITY_EYE` | 400 px/s² |
+| `IRRITATION_DECAY` | 8 /s | `GRAVITY_EYE` | 120 svg units/s² |
+| `REVERSE_PX` | 4 | `EYE_ACCEL` | 0.1 |
+| `REST_V` | 40 px/s | `MAX_DT` | 1/30 s |
+| `SLEEPY_MS` | 25000 | `ASLEEP_MS` | 60000 |
 
-Pixel values are multiplied by `rockWidth / 200` at runtime so feel is the same on a phone and a monitor.
+Pixel values are multiplied by `rockWidth / 200` at runtime so feel is the same on a phone and a monitor. Eye values are
+in SVG user units (viewBox 200 wide), so they need no scaling.
 
 ## 7. Hosting and deploy
 
