@@ -497,9 +497,9 @@ Deploy flow:
 - No layout shift: rock SVG has fixed `viewBox` and sized container, so drawing the rock after JS shifts nothing.
 - Rock generation is about 0.25 ms. Stone raster is cached by the browser; measured p95 frame 18.5 ms during a toss
   at 390x844, 3x DPR, 4x CPU throttle.
-- Popover: Baseline widely available; no polyfill.
-- Support: last 2 versions of Chrome, Edge, Firefox, Safari; iOS Safari 16+; Android Chrome. Needs Pointer Events,
-  ES modules, `:focus-visible`. `dvh` with `vh` fallback.
+- Popover: Baseline widely available; no polyfill. Engines without it hide the panels and their buttons.
+- Support: last 2 versions of Chrome, Edge, Firefox, Safari; iOS Safari 17+; Android Chrome. Needs Pointer Events,
+  ES modules, `:focus-visible`, popover. `dvh` with `vh` fallback.
 - SEO and sharing: `<title>petrock</title>`, meta description "a rock with googly eyes. pet it.", canonical,
   OG + Twitter card using `social-card.png`, JSON-LD `WebApplication`, `sitemap.xml`, `robots.txt`.
 
