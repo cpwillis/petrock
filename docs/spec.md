@@ -89,7 +89,7 @@ Constraints the research surfaced
 - Rock width `clamp(140px, 34vmin, 300px)`, centred horizontally, resting on the floor.
 - Below the floor: action row (`poke` `pet` `lift` `toss`), then footer. Both lowercase, quiet, text-only, AA contrast
   (`#5f5f5f` on white, 6.4:1).
-- Footer: `rename · sound off · stats · info` (5.12).
+- Footer: `rename` `sound off` `stats` `info` (5.12).
 - `<noscript>`: "This rock needs JavaScript to have feelings." The rock is drawn by JS from the visitor's seed, so
   there is no rock without JS.
 
@@ -544,5 +544,5 @@ keyboard only; VoiceOver quick pass; storage blocked; Lighthouse run.
 10. Repo shows a complete GitHub community profile; no PII in any committed file.
 11. Two visitors (two browser profiles) get different rocks; one visitor gets the same rock on every visit.
 12. Holding the rock past 4 s gets "put me down" lines every few seconds; the stats panel shows the longest hold.
-13. Footer reads `rename · sound off · stats · info`; panels open, close with Esc and outside click, and work by
+13. Footer reads `rename` `sound off` `stats` `info`; panels open, close with Esc and outside click, and work by
     keyboard; info links open in a new tab.
